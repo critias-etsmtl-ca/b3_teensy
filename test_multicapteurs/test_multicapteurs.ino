@@ -4,6 +4,10 @@
 // Global for SD card :
   File myFile;
   const int chipSelect = BUILTIN_SDCARD;
+
+// Global for loop code :
+  String data;
+  int count = 0;
   
 void setup() {
   Serial.begin(9600);
@@ -15,8 +19,8 @@ void setup() {
   digitalWrite(30, HIGH);
 }
 
-int acquireHeartBeat(){
-  int beatvalue = 0 ;
+unsigned int acquireHeartBeat(){
+  unsigned int beatvalue = 0 ;
   
   if((digitalRead(25) == 1)||(digitalRead(24) == 1)){
     Serial.println('!');
@@ -28,7 +32,7 @@ int acquireHeartBeat(){
   }
   
   //Wait for a bit to keep serial data from saturating
-  delay(1);
+  delay(10);
   
   return beatvalue ;
 }
@@ -60,8 +64,18 @@ void writeDataSD(String datatowrite){
 }
 
 void loop() {
-  int beatvalue = acquireHeartBeat();
-  String data = String('beatvalue' + ";");
-  writeDataSD(data) ;
-  
+  String beatvalue = String(acquireHeartBeat());
+  data = String(data + "\n");
+  data = String(data + beatvalue);
+  data = String(data + ";");
+  if(count == 1000)
+  {
+    writeDataSD(data);
+    count = 0;
+    data = "" ;
+  }
+  else
+  {
+    count ++;
+  }
 }

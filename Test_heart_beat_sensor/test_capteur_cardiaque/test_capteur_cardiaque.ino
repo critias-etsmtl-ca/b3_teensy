@@ -43,5 +43,5 @@ void loop() {
       Serial.println(analogRead(A16));
   }
   //Wait for a bit to keep serial data from saturating
-  delay(1);
+  delay(10);
 }
