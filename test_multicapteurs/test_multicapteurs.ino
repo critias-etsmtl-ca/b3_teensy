@@ -10,8 +10,10 @@
   int count = 0;                                     // Loop counter
   float timer = 0;                                   // Passed time counter
   int savingTime = 10;                               // Time waiting before write datas on SD card (s)
-  int samplingPeriod = 10;                           // Time waiting for new data capture (ms)
-
+  int samplingPeriod = 10;                          // Time waiting for new data capture (ms)
+  unsigned long previousTime = 0;
+  unsigned long lastSave = 0;
+  
 // Global for resistive gauge :
   int pinGauge = A17;
 
@@ -35,20 +37,19 @@ void setup() {
 unsigned int acquireGauge(){                            // Captures analog data from resistive gauge sensor
   unsigned int valGauge=analogRead(pinGauge);
   //valGauge=valGauge*100/1024;                           // Convert gauge data to percentage of deformation
-  Serial.println(valGauge);
+  //Serial.println(valGauge);
   return valGauge;                                      // Return deformation data
 }
 
 unsigned int acquireHeartBeat(){                        // Acquires analog data from heartbeat sensor
-  // checks if the sensor is picking up a signal
+  // checks if the sensor is picking up a signal :
   if((digitalRead(LOp) == 1)||(digitalRead(LOm) == 1)){ // If not, print '!'
     Serial.println('!');
   }
   else{                                                 // If yes, acquires analog data from heartbeat sensor
     beatvalue = analogRead(outputHB);
-    //Serial.println(beatvalue);
+    Serial.println(beatvalue);
   }
-
   return beatvalue;                                     // Return the heartbeat data
 }
 
@@ -75,26 +76,26 @@ void writeDataSD(String datatowrite){
 }
 
 void loop() {
-  String deformation = String(acquireGauge());          // Acquire deformation data and convert it to String
-  String beatvalue = String(acquireHeartBeat());        // Acquire heartbeat data and convert it to String
-
-                                                        // Construction of String to write on SD card :
-  data = String(data + timer);
-  data = String(data + ";");
-  data = String(data + deformation);
-  data = String(data + ";");
-  data = String(data + beatvalue);
-  data = String(data + "\n");
-
-  timer = timer + 0.01;                                 // Incrementing the timer
-  count ++;                                             // Incrementing the loop counter
+  unsigned long currentTime = millis();
   
-  if(count == (savingTime * 1000 / samplingPeriod))     // When  saving time is up :
-  {
+  if ((currentTime - previousTime) >= samplingPeriod){
+    unsigned int deformation = acquireGauge();          // Acquire deformation data and convert it to String
+    String beatvalue = String(acquireHeartBeat());      // Acquire heartbeat data and convert it to String
+    previousTime = currentTime ;
+        
+    // Construction of String to write on SD card :
+    data = String(data + currentTime);
+    data += ",";
+    data = String(data + deformation);
+    data += ",";
+    data += beatvalue ;
+    data += "\n";
+  }
+
+  if((currentTime - lastSave) >= (savingTime * 1000)){
     writeDataSD(data);                                  // Write datas on SD card
     count = 0;                                          // Reset the counter
     data = "";                                          // Reset the data String
+    lastSave = currentTime ;
   }
-
-  delay(samplingPeriod);                                // Waiting sampling period before start new acquisition 
 }
