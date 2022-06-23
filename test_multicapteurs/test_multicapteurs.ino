@@ -36,7 +36,6 @@ void setup() {
 
 unsigned int acquireGauge(){                            // Captures analog data from resistive gauge sensor
   unsigned int valGauge=analogRead(pinGauge);
-  //valGauge=valGauge*100/1024;                           // Convert gauge data to percentage of deformation
   //Serial.println(valGauge);
   return valGauge;                                      // Return deformation data
 }
@@ -62,16 +61,16 @@ void writeDataSD(String datatowrite){
   }
   
   Serial.println("initialization done.");
-  myFile = SD.open("essai.csv", FILE_WRITE);            // Open the file.
+  myFile = SD.open("essai.txt", FILE_WRITE);            // Open the file.
                                                       
   if (myFile) {                                         // If the file opened okay, write to it
-    Serial.print("Writing to essai.csv...");
+    Serial.print("Writing to essai.txt...");
     myFile.println(datatowrite);
     myFile.close();                                     // Close the file
     Serial.println("done.");
   } 
   else {                                                // If the file didn't open, print an error
-    Serial.println("error opening test.csv");
+    Serial.println("error opening test.txt");
   }
 }
 
