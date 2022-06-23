@@ -23,7 +23,7 @@ local pub, and you've found our code helpful, please buy us a round!
 
 Distributed as-is; no warranty is given.
 ******************************************************************************/
-
+#include <Audio.h>
 void setup() {
   // initialize the serial communication:
   Serial.begin(115200);
