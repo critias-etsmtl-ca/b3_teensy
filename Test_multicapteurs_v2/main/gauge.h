@@ -1,5 +1,5 @@
-#ifndef LCD_H
-#define  LCD_H
+#ifndef GAUGE_H
+#define  GAUGE_H
 
 unsigned int acqBreath(int pinGauge);
 

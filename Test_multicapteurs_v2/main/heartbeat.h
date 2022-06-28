@@ -1,6 +1,6 @@
-#ifndef LCD_H
-#define  LCD_H
+#ifndef HEARTBEAT_H
+#define  HEARTBEAT_H
 
-unsigned int ecg(int LOp, int LOm, int heartbeatPin);
+unsigned int acHB(int LOp, int LOm, int heartbeatPin);
 
 #endif

@@ -1,11 +1,6 @@
-#include <SPI.h>
-#include <SD.h>
-#include <avr/io.h>
-#include <avr/interrupt.h>
+#include "heartbeat.h"
 
-
-
-unsigned int ecg(int LOp, int LOm, int heartbeatPin){   // Acquires analog data from heartbeat sensor
+unsigned int acHB(int LOp, int LOm, int heartbeatPin){   // Acquires analog data from heartbeat sensor
                                                         // checks if the sensor is picking up a signal :
   unsigned int beatvalue;
   if((digitalRead(LOp) == 1)||(digitalRead(LOm) == 1)){ // If not, print '!'

@@ -1,7 +1,5 @@
 #include <SPI.h>
 #include <SD.h>
-#include <avr/io.h>
-#include <avr/interrupt.h>
 #include "gauge.h"
 #include "heartbeat.h"
 
@@ -18,6 +16,10 @@ void setup() {
   Serial.begin(9600);
   pinMode(stopPin, INPUT_PULLUP);
   pinMode(startPin, INPUT_PULLUP);
+  pinMode(LOp, INPUT);                                  // Setup for leads off detection LO +
+  pinMode(LOm, INPUT);                                  // Setup for leads off detection LO -
+  pinMode(SDN, OUTPUT);                                 // Setup for /SDN pin
+  digitalWrite(SDN, HIGH);
 }
 
 void loop() {
@@ -25,7 +27,7 @@ void loop() {
   //open sd file
   while(digitalRead(stopPin) != 0){
     unsigned int breath = acqBreath(pinGauge);
-    unsigned int heartbeat = ecg(LOp, LOm, heartbeatPin);
+    unsigned int beatvalue = acHB(LOp, LOm, heartbeatPin);
   //write datas on sd file
   }
   //close sd file
