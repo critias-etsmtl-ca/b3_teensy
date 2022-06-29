@@ -16,10 +16,7 @@ void setup() {
   Serial.begin(9600);
   pinMode(stopPin, INPUT_PULLUP);
   pinMode(startPin, INPUT_PULLUP);
-  pinMode(LOp, INPUT);                                  // Setup for leads off detection LO +
-  pinMode(LOm, INPUT);                                  // Setup for leads off detection LO -
-  pinMode(SDN, OUTPUT);                                 // Setup for /SDN pin
-  digitalWrite(SDN, HIGH);
+  
 }
 
 void loop() {
