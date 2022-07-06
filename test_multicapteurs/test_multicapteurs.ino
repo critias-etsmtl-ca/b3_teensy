@@ -10,7 +10,7 @@
   int count = 0;                                     // Loop counter
   float timer = 0;                                   // Passed time counter
   int savingTime = 10;                               // Time waiting before write datas on SD card (s)
-  int samplingPeriod = 10;                          // Time waiting for new data capture (ms)
+  int samplingPeriod = 4;                          // Time waiting for new data capture (ms)
   unsigned long previousTime = 0;
   unsigned long lastSave = 0;
   
