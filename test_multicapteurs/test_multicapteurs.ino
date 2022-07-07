@@ -55,7 +55,7 @@ unsigned int acquireHeartBeat(){                        // Acquires analog data 
 void writeDataSD(String datatowrite){
   Serial.print("Initializing SD card...");
 
-  if (!SD.begin(chipSelect)) {                          // Check if SPI communication has start with the right chip
+  if (  ) {                          // Check if SPI communication has start with the right chip
     Serial.println("initialization failed!");
     return;
   }
