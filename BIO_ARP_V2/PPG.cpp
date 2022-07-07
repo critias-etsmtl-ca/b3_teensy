@@ -1,23 +1,23 @@
 #include "Arduino.h"
 #include "PPG.h"
 
-PPG::PPG(int ppgpin){
-  _ppgpin = ppgpin;
+PPG::PPG(int PPGpin){
+  _PPGpin = PPGpin;
 }
 
 PPG::PPG(){
-  _ppgpin = A1;
+  _PPGpin = A1;
 }
 
-unsigned int PPG::acquire(){
-  unsigned int heartsignal = analogRead(_ppgpin);
-  return heartsignal;
+int PPG::acquire(){
+  int Signal = analogRead(_PPGpin);
+  return Signal;
 }
 
-void PPG::setppgpin(int ppgpin){
-  _ppgpin = ppgpin;
+void PPG::setPPGpin(int PPGpin){
+  _PPGpin = PPGpin;
 }
 
-int PPG::getppgpin(){
-  return _ppgpin;
+int PPG::getPPGpin(){
+  return _PPGpin;
 }

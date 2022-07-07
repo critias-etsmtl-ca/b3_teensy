@@ -5,13 +5,13 @@
 
 class PPG{
   public:
-    PPG(int ppgpin);
+    PPG(int PPGpin);
     PPG();
-    unsigned int acquire();
-    void setppgpin(int ppgpin);
-    int getppgpin();
+    int acquire();
+    void setPPGpin(int PPGpin);
+    int getPPGpin();
   private:
-    int _ppgpin;
+    int _PPGpin;
 };
 
 #endif
