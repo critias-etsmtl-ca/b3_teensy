@@ -52,7 +52,8 @@ void loop() {
     int earHB = signalPPG.acquire();
 
     //Write data on Serial Monitor (uncomment only 1 line at the same time) :
-    //Serial.println(breath);
+    Serial.print(breath);
+    Serial.print(",");
     Serial.println(earHB);
 
     //Write datas on SD card :
