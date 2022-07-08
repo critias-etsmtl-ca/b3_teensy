@@ -10,7 +10,7 @@ ECG::ECG(int LOp, int LOm, int SDN, int ecgpin){
   _LOp = LOp;
   _LOm = LOm;
   _SDN = SDN;
-  }
+}
 
 ECG::ECG(){
   _ecgpin = A16;
@@ -21,7 +21,6 @@ ECG::ECG(){
   pinMode(_LOm, INPUT);                                  // Setup for leads off detection LO -
   pinMode(_SDN, OUTPUT);
   digitalWrite(_SDN, HIGH);
-
 }
 
 unsigned int ECG::acquire(){
