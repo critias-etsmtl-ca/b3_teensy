@@ -6,7 +6,7 @@
 #include "Mic.h"
 #include "PPG.h"
 
-#define FILE_BASE_NAME "Data"
+#define FILE_BASE_NAME "Essai"
 
 //Global objects :
   File myFile;                                       // Create File object with the File class
@@ -26,8 +26,10 @@
   const int chipSelect = BUILTIN_SDCARD;             // Select the right chip number for SPI communication
 //Global output variables :
   int ledpin = 13;
-//Global flag :
+//Other Global Variables:
   bool flag = 0;
+  const uint8_t BASE_NAME_SIZE = sizeof(FILE_BASE_NAME) - 1;
+  char fileName[] = FILE_BASE_NAME "00.csv";
 
 void setup() {
   Serial.begin(9600);           // Set's up Serial Communication at certain speed.
@@ -45,7 +47,6 @@ void loop() {
   if((looptime - lastlooptime) >= samplingtime){
 
     //Acquire sensors's datas :
-    lastlooptime = looptime;
     breath = breathing.acquire();
     earHB = signalPPG.acquire();
 
@@ -53,6 +54,8 @@ void loop() {
     Serial.print(breath);
     Serial.print(",");
     Serial.println(earHB);
+
+    lastlooptime = looptime;
   }
 
   /////////////////////////////////////////////////////////
@@ -65,8 +68,20 @@ void loop() {
       
       //Wait to establish a connection witch SD card :
       while(!SD.begin(chipSelect)){Serial.println("Wait for SD initialization");}
+
+      while (SD.exists(fileName)) {
+        if (fileName[BASE_NAME_SIZE + 1] != '9') {
+         fileName[BASE_NAME_SIZE + 1]++;
+        } else if (fileName[BASE_NAME_SIZE] != '9') {
+          fileName[BASE_NAME_SIZE + 1] = '0';
+          fileName[BASE_NAME_SIZE]++;
+        } else {
+          Serial.println(F("Can't create file name"));
+          return;
+        }
+      }
       
-      myFile = SD.open("essai.txt", FILE_WRITE);
+      myFile = SD.open(fileName, FILE_WRITE);
       flag = 1;
       digitalWrite(switchpin, LOW);
     }
