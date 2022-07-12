@@ -12,6 +12,7 @@
   File myFile;                                       // Create File object with the File class
   Gauge breathing;                                   // Create Gauge object with the Gauge class
   PPG signalPPG;                                     // Create signalPPG object with the PPG class
+  ECG signalECG;                                     // Create signalECG object with the ECG class
 //Global time variables :
   unsigned long looptime = 0;
   unsigned long samplingtime = 4;
@@ -21,6 +22,7 @@
 //Global acquisition variables :
   unsigned int breath = 0;
   int earHB = 0;
+  int heartHB = 0;
 //Global input variables :
   int switchpin = 36;
   const int chipSelect = BUILTIN_SDCARD;             // Select the right chip number for SPI communication
@@ -28,6 +30,7 @@
   int ledpin = 13;
 //Other Global Variables:
   bool flag = 0;
+  bool saveFlag = 0;
   const uint8_t BASE_NAME_SIZE = sizeof(FILE_BASE_NAME) - 1;
   char fileName[] = FILE_BASE_NAME "00.csv";
 
@@ -49,13 +52,19 @@ void loop() {
     //Acquire sensors's datas :
     breath = breathing.acquire();
     earHB = signalPPG.acquire();
+    heartHB = signalECG.acquire();
+
+    int ppgRe = ((earHB - 500)*1.5)+200;
 
     //Write data on Serial Monitor (uncomment only 1 line at the same time) :
     Serial.print(breath);
     Serial.print(",");
-    Serial.println(earHB);
+    Serial.print(ppgRe);
+    Serial.print(",");
+    Serial.println(heartHB);
 
     lastlooptime = looptime;
+    saveFlag = 1;
   }
 
   /////////////////////////////////////////////////////////
@@ -92,16 +101,22 @@ void loop() {
     //Write datas on SD card :
     if(digitalRead(switchpin) == 1){
       if(myFile){
-        myFile.print(looptime);
-        myFile.print(",");
-        myFile.print(breath);
-        myFile.print(",");
-        myFile.println(earHB);
-        
-        //LED blinking program :
-        if((looptime - lastlight) >= 500){
-          digitalWrite(ledpin, !digitalRead(ledpin));
-          lastlight = looptime;
+        if(saveFlag == 1){
+          myFile.print(looptime);
+          myFile.print(",");
+          myFile.print(breath);
+          myFile.print(",");
+          myFile.print(heartHB);
+          myFile.print(",");
+          myFile.println(earHB);
+          
+          //LED blinking program :
+          if((looptime - lastlight) >= 500){
+            digitalWrite(ledpin, !digitalRead(ledpin));
+            lastlight = looptime;
+          }
+
+          saveFlag = 0;
         }
       }
     }

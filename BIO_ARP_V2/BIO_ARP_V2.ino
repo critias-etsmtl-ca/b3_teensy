@@ -22,7 +22,6 @@
   int switchpin = 36;
   int ledpin = 13;
   const int chipSelect = BUILTIN_SDCARD;             // Select the right chip number for SPI communication
-  bool flag = 0;
 
 void setup() {
   Serial.begin(9600);         // Set's up Serial Communication at certain speed.
@@ -64,12 +63,6 @@ void loop() {
       myFile.print(breath);
       myFile.print(",");
       myFile.println(earHB);
-    }
-  }
-
-  if (flag == 0){
-    if(digitalRead(switchpin) == 1){
-      my file = 
     }
   }
 
