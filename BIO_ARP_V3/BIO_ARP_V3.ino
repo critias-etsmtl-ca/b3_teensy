@@ -54,14 +54,20 @@ void loop() {
     earHB = signalPPG.acquire();
     heartHB = signalECG.acquire();
 
-    int ppgRe = ((earHB - 500)*1.5)+200;
+    int ppgRe = earHB - 50;
+    int ecgRe = heartHB - 350;
+    unsigned int breathRe = ((breath - 750) * 5) + 300;
 
     //Write data on Serial Monitor (uncomment only 1 line at the same time) :
+    Serial.print(0);
+    Serial.print(",");
+    Serial.print(1000);
+    Serial.print(",");
     Serial.print(breath);
     Serial.print(",");
     Serial.print(ppgRe);
     Serial.print(",");
-    Serial.println(heartHB);
+    Serial.println(ecgRe);
 
     lastlooptime = looptime;
     saveFlag = 1;
