@@ -54,8 +54,8 @@ void loop() {
     earHB = signalPPG.acquire();
     heartHB = signalECG.acquire();
 
-    int ppgRe = earHB - 50;
-    int ecgRe = heartHB - 350;
+    int ppgRe = earHB;
+    int ecgRe = (heartHB - 450) * 2;
     unsigned int breathRe = ((breath - 750) * 5) + 300;
 
     //Write data on Serial Monitor (uncomment only 1 line at the same time) :
@@ -78,7 +78,7 @@ void loop() {
   
   if (flag == 0){
     
-    if(digitalRead(switchpin) == 1){
+    if(digitalRead(switchpin) == 0){
       digitalWrite(ledpin, HIGH);
       
       //Wait to establish a connection witch SD card :
@@ -105,7 +105,7 @@ void loop() {
   if (flag == 1){
 
     //Write datas on SD card :
-    if(digitalRead(switchpin) == 1){
+    if(digitalRead(switchpin) == 0){
       if(myFile){
         if(saveFlag == 1){
           myFile.print(looptime);
@@ -128,7 +128,7 @@ void loop() {
     }
     
     //Closing SD file when user move the switch :
-    if(digitalRead(switchpin) == 0){
+    if(digitalRead(switchpin) == 1){
       digitalWrite(ledpin, HIGH);
       myFile.println("");
       myFile.close();
