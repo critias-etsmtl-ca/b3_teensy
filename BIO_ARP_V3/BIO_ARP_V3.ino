@@ -13,21 +13,25 @@
   Gauge breathing;                                   // Create Gauge object with the Gauge class
   PPG signalPPG;                                     // Create signalPPG object with the PPG class
   ECG signalECG;                                     // Create signalECG object with the ECG class
+  
 //Global time variables :
   unsigned long looptime = 0;
   unsigned long samplingtime = 4;
   unsigned long lastlooptime = 0;
   unsigned long lastsavetime = 0;
   unsigned long lastlight = 0;
+  
 //Global acquisition variables :
   unsigned int breath = 0;
   int earHB = 0;
   int heartHB = 0;
+  
 //Global input variables :
   int switchpin = 36;
   const int chipSelect = BUILTIN_SDCARD;             // Select the right chip number for SPI communication
 //Global output variables :
   int ledpin = 13;
+  
 //Other Global Variables:
   bool flag = 0;
   bool saveFlag = 0;
@@ -49,7 +53,7 @@ void loop() {
 
   if((looptime - lastlooptime) >= samplingtime){
 
-    //Acquire sensors's datas :
+    //Acquire sensors's data :
     breath = breathing.acquire();
     earHB = signalPPG.acquire();
     heartHB = signalECG.acquire();
@@ -67,7 +71,7 @@ void loop() {
     Serial.print(",");
     Serial.print(ppgRe);
     Serial.print(",");
-    Serial.println(ecgRe);
+    Serial.println(heartHB);
 
     lastlooptime = looptime;
     saveFlag = 1;
