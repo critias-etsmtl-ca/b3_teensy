@@ -45,8 +45,8 @@ Bounce buttonPlay =   Bounce(2, 8);
 
 
 // which input on the audio shield will be used?
-const int myInput = AUDIO_INPUT_LINEIN;
-//const int myInput = AUDIO_INPUT_MIC;
+//const int myInput = AUDIO_INPUT_LINEIN;
+const int myInput = AUDIO_INPUT_MIC;
 
 const int chipSelect = BUILTIN_SDCARD;             // Select the right chip number for SPI communication
 
@@ -55,6 +55,7 @@ int mode = 0;  // 0=stopped, 1=recording, 2=playing
 
 // The file where data is recorded
 File frec;
+File MyFile;
 
 void setup() {
   // Configure the pushbutton pins
@@ -120,6 +121,7 @@ void loop() {
 
 void startRecording() {
   Serial.println("startRecording");
+  
   if (SD.exists("RECORD.RAW")) {
     // The SD library writes new data to the end of the
     // file, so to start a new recording, the old file
@@ -131,6 +133,11 @@ void startRecording() {
     queue1.begin();
     mode = 1;
   }
+  
+  if (SD.exists("record.txt")) {
+    SD.remove("record.txt");
+  }
+  MyFile = SD.open("record.txt", FILE_WRITE);
 }
 
 void continueRecording() {
@@ -147,6 +154,7 @@ void continueRecording() {
     // write all 512 bytes to the SD card
     //elapsedMicros usec = 0;
     frec.write(buffer, 512);
+    MyFile.write(analogRead(A17));
     // Uncomment these lines to see how long SD writes
     // are taking.  A pair of audio blocks arrives every
     // 5802 microseconds, so hopefully most of the writes
@@ -171,6 +179,7 @@ void stopRecording() {
       queue1.freeBuffer();
     }
     frec.close();
+    MyFile.close();
   }
   mode = 0;
 }
