@@ -1,0 +1,105 @@
+#include <Bounce.h>
+#include <Audio.h>
+#include <Wire.h>
+#include <SPI.h>
+#include <SD.h>
+#include <SerialFlash.h>
+#include "AudioShield.h"
+
+// GUItool: begin automatically generated code
+AudioInputI2S            i2s2;           //xy=105,63
+AudioAnalyzePeak         peak1;          //xy=278,108
+AudioRecordQueue         queue1;         //xy=281,63
+AudioPlaySdRaw           playRaw1;       //xy=302,157
+AudioOutputI2S           i2s1;           //xy=470,120
+AudioConnection          patchCord1(i2s2, 0, queue1, 0);
+AudioConnection          patchCord2(i2s2, 0, peak1, 0);
+AudioConnection          patchCord3(playRaw1, 0, i2s1, 0);
+AudioConnection          patchCord4(playRaw1, 0, i2s1, 1);
+AudioControlSGTL5000     sgtl5000_1;     //xy=265,212
+// GUItool: end automatically generated code
+
+AudioShield::AudioShield(){
+  const int _myInput = AUDIO_INPUT_MIC;
+  // Audio connections require memory, and the record queue uses this memory to buffer incoming audio.
+  AudioMemory(60);
+  // Enable the audio shield, select input, and enable output
+  sgtl5000_1.enable();
+  sgtl5000_1.inputSelect(_myInput);
+  sgtl5000_1.volume(0.4);
+  _mode = 0.5;
+}
+
+void AudioShield::startRecording(){
+  Serial.println("startRecording");
+  if (SD.exists("RECORD.RAW")){
+    SD.remove("RECORD.RAW");
+    Serial.println("old file removed");
+  }
+  frec = SD.open("RECORD.RAW", FILE_WRITE);
+  if (frec) {
+    queue1.begin();
+    Serial.println("queue 1 begin");
+    _mode = 1;
+    Serial.print("mode = ");
+    Serial.println(_mode);
+    Serial.println("");
+  }
+}
+
+void AudioShield::continueRecording(){
+  if (queue1.available() >= 2) {
+    Serial.println("queue 1 available");
+    byte buffer[512];
+    memcpy(buffer, queue1.readBuffer(), 256);
+    queue1.freeBuffer();
+    memcpy(buffer+256, queue1.readBuffer(), 256);
+    queue1.freeBuffer();
+    frec.write(buffer, 512);
+  }
+  else Serial.println("Queue 1 not available");
+}
+
+void AudioShield::stopRecording(){
+  Serial.println("stopRecording");
+  queue1.end();
+  if (_mode == 1) {
+    while (queue1.available() > 0) {
+      frec.write((byte*)queue1.readBuffer(), 256);
+      queue1.freeBuffer();
+    }
+    frec.close();
+  }
+  _mode = 0;
+}
+
+void AudioShield::startPlaying(){
+  Serial.println("startPlaying");
+  playRaw1.play("RECORD.RAW");
+  _mode = 2;
+}
+
+void AudioShield::continuePlaying(){
+  if (!playRaw1.isPlaying()) {
+    playRaw1.stop();
+    _mode = 0;
+  }
+}
+
+void AudioShield::stopPlaying(){
+  Serial.println("stopPlaying");
+  if (_mode == 2) playRaw1.stop();
+  _mode = 0;
+}
+
+void AudioShield::adjustMicLevel(float level){
+  sgtl5000_1.volume(level);
+}
+
+int AudioShield::getMode(){
+  return _mode;
+}
+
+void AudioShield::setMode(int mode){
+  _mode = mode;
+}

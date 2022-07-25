@@ -1,14 +1,9 @@
 // Record sound as raw data to a SD card, and play it back.
-//
-// Requires the audio shield:
-//   http://www.pjrc.com/store/teensy3_audio.html
-//
+
 // Three pushbuttons need to be connected:
 //   Record Button: pin 0 to GND
 //   Stop Button:   pin 1 to GND
 //   Play Button:   pin 2 to GND
-//
-// This example code is in the public domain.
 
 #include <Bounce.h>
 #include <Audio.h>
@@ -30,24 +25,12 @@ AudioConnection          patchCord4(playRaw1, 0, i2s1, 1);
 AudioControlSGTL5000     sgtl5000_1;     //xy=265,212
 // GUItool: end automatically generated code
 
-// For a stereo recording version, see this forum thread:
-// https://forum.pjrc.com/threads/46150?p=158388&viewfull=1#post158388
-
-// A much more advanced sound recording and data logging project:
-// https://github.com/WMXZ-EU/microSoundRecorder
-// https://github.com/WMXZ-EU/microSoundRecorder/wiki/Hardware-setup
-// https://forum.pjrc.com/threads/52175?p=185386&viewfull=1#post185386
-
 // Bounce objects to easily and reliably read the buttons
 Bounce buttonRecord = Bounce(0, 8);
 Bounce buttonStop =   Bounce(1, 8);  // 8 = 8 ms debounce time
 Bounce buttonPlay =   Bounce(2, 8);
 
-
-// which input on the audio shield will be used?
-//const int myInput = AUDIO_INPUT_LINEIN;
 const int myInput = AUDIO_INPUT_MIC;
-
 const int chipSelect = BUILTIN_SDCARD;             // Select the right chip number for SPI communication
 
 // Remember which mode we're doing
@@ -81,7 +64,6 @@ void setup() {
     }
   }
 }
-
 
 void loop() {
   // First, read the buttons
