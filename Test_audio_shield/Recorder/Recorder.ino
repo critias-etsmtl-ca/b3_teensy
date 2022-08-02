@@ -28,10 +28,12 @@ AudioControlSGTL5000     sgtl5000_1;     //xy=265,212
 // Bounce objects to easily and reliably read the buttons
 Bounce buttonRecord = Bounce(0, 8);
 Bounce buttonStop =   Bounce(1, 8);  // 8 = 8 ms debounce time
-Bounce buttonPlay =   Bounce(2, 8);
 
 const int myInput = AUDIO_INPUT_MIC;
 const int chipSelect = BUILTIN_SDCARD;             // Select the right chip number for SPI communication
+int timer2 = 0;
+int timer1 = 0;
+int timer = 0;
 
 // Remember which mode we're doing
 int mode = 0;  // 0=stopped, 1=recording, 2=playing
@@ -44,7 +46,6 @@ void setup() {
   // Configure the pushbutton pins
   pinMode(0, INPUT_PULLUP);
   pinMode(1, INPUT_PULLUP);
-  pinMode(2, INPUT_PULLUP);
 
   // Audio connections require memory, and the record queue
   // uses this memory to buffer incoming audio.
@@ -69,31 +70,20 @@ void loop() {
   // First, read the buttons
   buttonRecord.update();
   buttonStop.update();
-  buttonPlay.update();
 
   // Respond to button presses
   if (buttonRecord.fallingEdge()) {
     Serial.println("Record Button Press");
-    if (mode == 2) stopPlaying();
     if (mode == 0) startRecording();
   }
   if (buttonStop.fallingEdge()) {
     Serial.println("Stop Button Press");
     if (mode == 1) stopRecording();
-    if (mode == 2) stopPlaying();
-  }
-  if (buttonPlay.fallingEdge()) {
-    Serial.println("Play Button Press");
-    if (mode == 1) stopRecording();
-    if (mode == 0) startPlaying();
   }
 
   // If we're playing or recording, carry on...
   if (mode == 1) {
     continueRecording();
-  }
-  if (mode == 2) {
-    continuePlaying();
   }
 
   // when using a microphone, continuously adjust gain
@@ -124,6 +114,7 @@ void startRecording() {
 
 void continueRecording() {
   if (queue1.available() >= 2) {
+    timer1 = micros();
     byte buffer[512];
     // Fetch 2 blocks from the audio library and copy
     // into a 512 byte buffer.  The Arduino SD library
@@ -149,6 +140,9 @@ void continueRecording() {
     // the average write time is under 5802 us.
     //Serial.print("SD write, us=");
     //Serial.println(usec);
+    timer = timer1 - timer2;
+    Serial.println(timer);
+    timer2 = timer1;
   }
 }
 
@@ -164,13 +158,6 @@ void stopRecording() {
     MyFile.close();
   }
   mode = 0;
-}
-
-
-void startPlaying() {
-  Serial.println("startPlaying");
-  playRaw1.play("RECORD.RAW");
-  mode = 2;
 }
 
 void continuePlaying() {

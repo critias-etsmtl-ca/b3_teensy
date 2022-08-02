@@ -5,6 +5,12 @@
 #include <SD.h>
 #include <SerialFlash.h>
 #include "AudioShield.h"
+#include "Sensors.h"
+
+int timer2 = 0;
+int timer1 = 0;
+int timer = 0;
+extern Sensors Sensors;
 
 // GUItool: begin automatically generated code
 AudioInputI2S            i2s2;           //xy=105,63
@@ -48,13 +54,20 @@ void AudioShield::startRecording(){
 }
 
 void AudioShield::continueRecording(){
-  if (queue1.available() >= 2) {
-    byte buffer[512];
-    memcpy(buffer, queue1.readBuffer(), 256);
-    queue1.freeBuffer();
-    memcpy(buffer+256, queue1.readBuffer(), 256);
-    queue1.freeBuffer();
-    frec.write(buffer, 512);
+  if (queue1.available() >= 2) {                  //quand tous les buffers sont pleins
+    timer1 = micros();
+    byte buffer[512];                             //MEMOIRE TAMPON
+    memcpy(buffer, queue1.readBuffer(), 256);     //COPIE LA 1ERE MOITIE DE READ BUFFER DANS LA MEMOIRE TAMPON
+    queue1.freeBuffer();                          // ON EFFACE CE QUI A ETE LU
+    memcpy(buffer+256, queue1.readBuffer(), 256); //COPIE LA 2EME MOITIE DE READ BUFFER DANS LA MEMOIRE TAMPON
+    queue1.freeBuffer();  // ON EFFACE CE QUI RESTE
+    frec.write(buffer, 512);  // ON ECRIT TOUTE LA MEMOIRE TAMPON DANS LE FICHIER DE LA CARTE SD
+    timer = timer1 - timer2;
+    Serial.println(timer);
+    timer2 = timer1;
+
+    Sensors.acquire();
+    Sensors.continueRecording();
   }
 }
 

@@ -1,0 +1,31 @@
+#ifndef Sensors_h
+#define Sensors_h
+
+#include "Arduino.h"
+#include "PPG.h"
+#include "Accel.h"
+#include "ECG.h"
+#include "Gauge.h"
+#include <SPI.h>
+#include <SD.h>
+
+class Sensors{
+  public:
+    Sensors();
+    void startRecording();
+    void continueRecording();
+    void stopRecording();
+    void Sensors::acquire();
+    void Sensors::setRecordFlag(bool record);
+  private:
+    File  MyFile;
+    Gauge        _Breathing;                                     // Create Gauge object with the Gauge class
+    PPG          _SignalPPG;                                     // Create signalPPG object with the PPG class
+    ECG          _SignalECG;                                     // Create signalECG object with the ECG class
+    int          _earHB;
+    int          _heartHB;
+    bool         _record;
+    unsigned int _breath;
+};
+
+#endif

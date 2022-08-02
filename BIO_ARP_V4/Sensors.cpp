@@ -7,12 +7,7 @@
 #include <SPI.h>
 #include <SD.h>
 
-#define FILE_BASE_NAME "Essai"
-
-//Global acquisition variables :
-unsigned int breath = 0;
-int earHB = 0;
-int heartHB = 0;
+#define FILE_BASE_NAME "Sensor"
 
 //Global input variables :
 const int chipSelect = BUILTIN_SDCARD;             // Select the right chip number for SPI communication
@@ -22,7 +17,10 @@ const uint8_t BASE_NAME_SIZE = sizeof(FILE_BASE_NAME) - 1;
 char fileName[] = FILE_BASE_NAME "00.csv";
   
 Sensors::Sensors(){
-  
+  _record = false;
+  _breath = 0;
+  _earHB = 0;
+  _heartHB = 0;
 }
 
 void Sensors::startRecording(){
@@ -43,17 +41,43 @@ void Sensors::startRecording(){
 }
 
 void Sensors::continueRecording(){
-  
+  if(_record == false){
+    _record = true;
+  }
 }
 
 void Sensors::stopRecording(){
+  _record = false;
   MyFile.close();
 }
 
-void Sensors::plot(){
-  
-}
-
 void Sensors::acquire(){
-  
+  //Acquire sensors's data :
+  _breath = _Breathing.acquire();
+  _earHB = _SignalPPG.acquire();
+  _heartHB = _SignalECG.acquire();
+
+  //Write data on Serial Monitor (uncomment only 1 line at the same time) :
+  Serial.print(0);
+  Serial.print(",");
+  Serial.print(1000);
+  Serial.print(",");
+  Serial.print(_earHB);
+  Serial.print(",");
+  Serial.print(_heartHB);
+  Serial.print(",");
+  Serial.println(_breath);
+    
+  //Record data if _record is true :
+  if(_record == true){
+    if(MyFile){
+      MyFile.print("looptime");
+      MyFile.print(",");
+      MyFile.print(_earHB);
+      MyFile.print(",");
+      MyFile.print(_heartHB);
+      MyFile.print(",");
+      MyFile.println(_breath);
+    }
+  }
 }

@@ -15,13 +15,16 @@ class Sensors{
     void startRecording();
     void continueRecording();
     void stopRecording();
-    void Sensors::plot();
     void Sensors::acquire();
   private:
     File  MyFile;
-    Gauge Breathing;                                     // Create Gauge object with the Gauge class
-    PPG   SignalPPG;                                     // Create signalPPG object with the PPG class
-    ECG   SignalECG;                                     // Create signalECG object with the ECG class
+    Gauge        _Breathing;                                     // Create Gauge object with the Gauge class
+    PPG          _SignalPPG;                                     // Create signalPPG object with the PPG class
+    ECG          _SignalECG;                                     // Create signalECG object with the ECG class
+    int          _earHB;
+    int          _heartHB;
+    bool         _record;
+    unsigned int _breath;
 };
 
 #endif

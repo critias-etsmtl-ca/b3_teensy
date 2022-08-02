@@ -6,7 +6,7 @@ PPG::PPG(int PPGpin){
 }
 
 PPG::PPG(){
-  _PPGpin = A1;
+  _PPGpin = A2;
 }
 
 int PPG::acquire(){

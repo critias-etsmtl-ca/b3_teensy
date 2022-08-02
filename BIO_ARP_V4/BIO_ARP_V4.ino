@@ -23,8 +23,8 @@ Bounce buttonRecord = Bounce(0, 8);
 Bounce buttonStop =   Bounce(1, 8);  // 8 = 8 ms debounce time
 Bounce buttonPlay =   Bounce(2, 8);
 
+//Global objects :
 const int chipSelect = BUILTIN_SDCARD;             // Select the right chip number for SPI communication
-
 AudioShield AudioMic;
 Sensors Sensors;
 
@@ -88,9 +88,11 @@ void loop() {
   // If we're playing or recording, carry on...
   if (AudioMic.getMode() == 1) {
     AudioMic.continueRecording();
-    Sensors.continueRecording();
+    
   }
   if (AudioMic.getMode() == 2) {
     AudioMic.continuePlaying();
   }
+
+  
 }

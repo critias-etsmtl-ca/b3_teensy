@@ -13,7 +13,7 @@ ECG::ECG(int LOp, int LOm, int SDN, int ecgpin){
 }
 
 ECG::ECG(){
-  _ecgpin = A16;
+  _ecgpin = A15;
   _LOp = 25;
   _LOm = 24;
   _SDN = 30;
@@ -26,7 +26,7 @@ ECG::ECG(){
 unsigned int ECG::acquire(){
   unsigned int beatvalue=0;
   if((digitalRead(_LOp) == 1)||(digitalRead(_LOm) == 1)){ 
-    Serial.println("ECG error");
+    //Serial.println("ECG error");
   }
   else{
     beatvalue = analogRead(_ecgpin);
