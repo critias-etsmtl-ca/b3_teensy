@@ -66,9 +66,9 @@ void loop() {
   lis.getEvent(&event);
 
   /* Display the results (acceleration is measured in m/s^2) */
-  Serial.print("\t\tX: "); Serial.print(event.acceleration.x);
-  Serial.print(" \tY: "); Serial.print(event.acceleration.y);
-  Serial.print(" \tZ: "); Serial.print(event.acceleration.z);
+  Serial.print("\t\tX: "); Serial.print(event.acceleration.x + 20 * 100);
+  Serial.print(" \tY: "); Serial.print(event.acceleration.y + 20 * 100);
+  Serial.print(" \tZ: "); Serial.print(event.acceleration.z + 20 * 100);
   Serial.println(" m/s^2 ");
 
   Serial.println();

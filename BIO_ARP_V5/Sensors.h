@@ -25,7 +25,7 @@ class Sensors{
     Accel        _Accel;                                         // Create accel object with the Accel class
     int          _earHB;
     int          _heartHB;
-    unsigned int _accel;
+    String _accel;
     bool         _record;
     unsigned int _breath;
 };

@@ -5,13 +5,13 @@
 
 class Accel{
   public:
-    Accel(int accelpin);
     Accel();
-    unsigned int acquire();
+    String acquire();
     void setaccelpin(int accelpin);
     int getaccelpin();
-  private:
-    int _accelpin;
+    float Accel::acquirex;
+    float Accel::acquirey;
+    float Accel::acquirez;
 };
 
 #endif
