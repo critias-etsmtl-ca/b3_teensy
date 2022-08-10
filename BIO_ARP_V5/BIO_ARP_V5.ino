@@ -29,6 +29,7 @@ Sensors Sensors;
 //Time objects :
 int loopTime = 0;
 int lastAcqTime = 0;
+int startTime = 0;
 
 // Remember which mode we're doing
 // 0=stopped, 1=recording, 2=playing
@@ -61,6 +62,7 @@ void loop() {
     if (AudioMic.getMode() == 0) {          //Si on est en mode "attente"
       AudioMic.startRecording();            //On initialise le fichier audio de la carte SD
       Sensors.startRecording();             //On initialise le fichier capteurs de la carte SD
+      startTime = millis();
     }
   }
   if (buttonStop.fallingEdge()) {           //Si on appui sur le bouton stop
@@ -71,12 +73,13 @@ void loop() {
     }
   }
   if (AudioMic.getMode() == 1) {            //Si on est en mode "record"
-    AudioMic.continueRecording();           //On fait l'acquisition et l'écriture des données microphone et capteurs
+    int currentTime = millis() - startTime;
+    AudioMic.continueRecording(currentTime);           //On fait l'acquisition et l'écriture des données microphone et capteurs
   }
   if(AudioMic.getMode() == 0){              //Si on est en mode "attente"
     Sensors.setRecordFlag(false);           //On désactive l'écriture des capteurs (normalement c'est déjà fait mais on est jamais trop prudent)
     if ((loopTime - lastAcqTime) >= 5800){
-      Sensors.acquire();                    //On fait l'acquisition des capteurs et on l'affiche sur le moniteur série
+      Sensors.acquire(0);                    //On fait l'acquisition des capteurs et on l'affiche sur le moniteur série
       lastAcqTime = loopTime;
     }
   }

@@ -13,7 +13,7 @@ ECG::ECG(int LOp, int LOm, int SDN, int ecgpin){
 }
 
 ECG::ECG(){
-  _ecgpin = A15;
+  _ecgpin = A16;
   _LOp = 25;
   _LOm = 24;
   _SDN = 30;

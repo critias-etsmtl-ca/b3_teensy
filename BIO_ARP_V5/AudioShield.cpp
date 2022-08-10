@@ -67,7 +67,7 @@ void AudioShield::startRecording(){
   }
 }
 
-void AudioShield::continueRecording(){
+void AudioShield::continueRecording(int currentTime){
   if (queue1.available() >= 2) {                  //quand tous les buffers sont pleins
     byte buffer[512];                             //MEMOIRE TAMPON
     memcpy(buffer, queue1.readBuffer(), 256);     //COPIE LA 1ERE MOITIE DE READ BUFFER DANS LA MEMOIRE TAMPON
@@ -76,7 +76,7 @@ void AudioShield::continueRecording(){
     queue1.freeBuffer();  // ON EFFACE CE QUI RESTE
     frec.write(buffer, 512);  // ON ECRIT TOUTE LA MEMOIRE TAMPON DANS LE FICHIER DE LA CARTE SD
 
-    Sensors.acquire();
+    Sensors.acquire(currentTime);
     Sensors.continueRecording();
   }
 }

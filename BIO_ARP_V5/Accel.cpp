@@ -6,7 +6,7 @@ Accel::Accel(int accelpin){
 }
 
 Accel::Accel(){
-  _accelpin = A17;
+  _accelpin = A15;
 }
 
 unsigned int Accel::acquire(){

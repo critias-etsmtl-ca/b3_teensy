@@ -21,6 +21,7 @@ Sensors::Sensors(){
   _breath = 0;
   _earHB = 0;
   _heartHB = 0;
+  _accel = 0;
 }
 
 void Sensors::startRecording(){
@@ -51,11 +52,12 @@ void Sensors::stopRecording(){
   MyFile.close();
 }
 
-void Sensors::acquire(){
+void Sensors::acquire(int currentTime){
   //Acquire sensors's data :
-  _breath = _Breathing.acquire();
-  _earHB = _SignalPPG.acquire();
-  _heartHB = _SignalECG.acquire();
+  _breath   = _Breathing.acquire();
+  _earHB    = _SignalPPG.acquire();
+  _heartHB  = _SignalECG.acquire();
+  //_accel    = _Accel.acquire();
 
   //Write data on Serial Monitor (uncomment only 1 line at the same time) :
   Serial.print(0);
@@ -71,13 +73,15 @@ void Sensors::acquire(){
   //Record data if _record is true :
   if(_record == true){
     if(MyFile){
-      MyFile.print("looptime");
+      MyFile.print(currentTime);
       MyFile.print(",");
       MyFile.print(_earHB);
       MyFile.print(",");
       MyFile.print(_heartHB);
       MyFile.print(",");
       MyFile.println(_breath);
+      //MyFile.print(",");
+      //MyFile.println(_accel);
     }
   }
 }

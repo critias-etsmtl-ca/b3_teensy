@@ -15,15 +15,17 @@ class Sensors{
     void startRecording();
     void continueRecording();
     void stopRecording();
-    void Sensors::acquire();
+    void Sensors::acquire(int currentTime);
     void Sensors::setRecordFlag(bool record);
   private:
     File  MyFile;
     Gauge        _Breathing;                                     // Create Gauge object with the Gauge class
     PPG          _SignalPPG;                                     // Create signalPPG object with the PPG class
     ECG          _SignalECG;                                     // Create signalECG object with the ECG class
+    Accel        _Accel;                                         // Create accel object with the Accel class
     int          _earHB;
     int          _heartHB;
+    unsigned int _accel;
     bool         _record;
     unsigned int _breath;
 };
