@@ -35,6 +35,7 @@ AudioShield::AudioShield(){
   // Enable the audio shield, select input, and enable output
   sgtl5000_1.enable();
   sgtl5000_1.inputSelect(_myInput);
+  sgtl5000_1.micGain(40);
   sgtl5000_1.volume(0.4);
   _mode = 0.5;
 }
@@ -67,18 +68,19 @@ void AudioShield::startRecording(){
   }
 }
 
-void AudioShield::continueRecording(int currentTime){
+bool AudioShield::continueRecording(int currentTime){
   if (queue1.available() >= 2) {                  //quand tous les buffers sont pleins
+    //Serial.print("début audio : ");
+    //Serial.println(micros());
     byte buffer[512];                             //MEMOIRE TAMPON
     memcpy(buffer, queue1.readBuffer(), 256);     //COPIE LA 1ERE MOITIE DE READ BUFFER DANS LA MEMOIRE TAMPON
     queue1.freeBuffer();                          // ON EFFACE CE QUI A ETE LU
     memcpy(buffer+256, queue1.readBuffer(), 256); //COPIE LA 2EME MOITIE DE READ BUFFER DANS LA MEMOIRE TAMPON
-    queue1.freeBuffer();  // ON EFFACE CE QUI RESTE
-    frec.write(buffer, 512);  // ON ECRIT TOUTE LA MEMOIRE TAMPON DANS LE FICHIER DE LA CARTE SD
-
-    Sensors.acquire(currentTime);
-    Sensors.continueRecording();
+    queue1.freeBuffer();                          // ON EFFACE CE QUI RESTE
+    frec.write(buffer, 512);                      // ON ECRIT TOUTE LA MEMOIRE TAMPON DANS LE FICHIER DE LA CARTE SD
+    return true;    
   }
+  else{return false;}
 }
 
 void AudioShield::stopRecording(){

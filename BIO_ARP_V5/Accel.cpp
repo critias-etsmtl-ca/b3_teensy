@@ -34,31 +34,22 @@ Accel::Accel(){
     case LIS3DH_DATARATE_LOWPOWER_5KHZ: Serial.println("5 Khz Low Power"); break;
     case LIS3DH_DATARATE_LOWPOWER_1K6HZ: Serial.println("16 Khz Low Power"); break;
   }
+
+  xvar = 0;
+  yvar = 0;
+  zvar = 0;
 }
 
-String Accel::acquire(){
+void Accel::acquire(){
   lis.read();
-  /*String variables = (String(lis.x) + ",");
-  variables += String(lis.y);
-  variables += ",";
-  variables += String(lis.z);*/
+
+  //Serial.print("fin accel   : ");
+  //Serial.println(micros());
+  
   sensors_event_t event;
   lis.getEvent(&event);
-  String variables = (String(event.acceleration.x * 25 + 500) + ",");
-  variables += String(event.acceleration.y * 25 + 500);
-  variables += ",";
-  variables += String(event.acceleration.z * 25 + 500);
-  return variables;
-}
 
-float Accel::acquirex(){
-  
-}
-
-float Accel::acquirey(){
-  
-}
-
-float Accel::acquirez(){
-  
+  xvar = event.acceleration.x;
+  yvar = event.acceleration.y;
+  zvar = event.acceleration.z;
 }

@@ -7,7 +7,7 @@ class Gauge{
   public:
     Gauge(int gaugepin);
     Gauge();
-    unsigned int acquire();
+    int16_t acquire();
     void setgaugepin(int gaugepin);
     int getgaugepin();
   private:

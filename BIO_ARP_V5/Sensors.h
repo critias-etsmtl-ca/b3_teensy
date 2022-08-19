@@ -2,6 +2,7 @@
 #define Sensors_h
 
 #include "Arduino.h"
+#include "ComUART.h"
 #include "PPG.h"
 #include "Accel.h"
 #include "ECG.h"
@@ -23,11 +24,11 @@ class Sensors{
     PPG          _SignalPPG;                                     // Create signalPPG object with the PPG class
     ECG          _SignalECG;                                     // Create signalECG object with the ECG class
     Accel        _Accel;                                         // Create accel object with the Accel class
-    int          _earHB;
-    int          _heartHB;
-    String _accel;
+    ComUART      _ComUART1;
+    int16_t      _earHB;
+    int16_t      _heartHB;
     bool         _record;
-    unsigned int _breath;
+    int16_t      _breath;
 };
 
 #endif

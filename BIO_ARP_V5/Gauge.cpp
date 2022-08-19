@@ -9,8 +9,10 @@ Gauge::Gauge(){
   _gaugepin = A17;
 }
 
-unsigned int Gauge::acquire(){
-  unsigned int breath = analogRead(_gaugepin);
+int16_t Gauge::acquire(){
+  int16_t breath = analogRead(_gaugepin);
+  //Serial.print("fin gauge   : ");
+  //Serial.println(micros());
   return breath;
 }
 

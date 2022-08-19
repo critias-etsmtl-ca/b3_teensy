@@ -7,7 +7,7 @@ class AudioShield{
   public:
     AudioShield();
     void startRecording();
-    void continueRecording(int currentTime);
+    bool continueRecording(int currentTime);
     void stopRecording();
     void startPlaying();
     void continuePlaying();

@@ -7,7 +7,7 @@ class ECG{
   public:
     ECG(int LOp, int LOm, int SDN, int ecgpin);
     ECG();
-    unsigned int acquire();
+    int16_t acquire();
     void setecgpin(int ecgpin);
     void setLOp(int LOp);
     void setLOm(int LOm);

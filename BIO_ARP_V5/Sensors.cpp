@@ -1,4 +1,5 @@
 #include "Arduino.h"
+#include "ComUART.h"
 #include "Sensors.h"
 #include "PPG.h"
 #include "Accel.h"
@@ -21,7 +22,6 @@ Sensors::Sensors(){
   _breath = 0;
   _earHB = 0;
   _heartHB = 0;
-  _accel = "";
 }
 
 void Sensors::startRecording(){
@@ -57,7 +57,11 @@ void Sensors::acquire(int currentTime){
   _breath   = _Breathing.acquire();
   _earHB    = _SignalPPG.acquire();
   _heartHB  = _SignalECG.acquire();
-  _accel    = _Accel.acquire();
+  _Accel.acquire();
+
+  //Send sensor's data through UART1 :
+  _ComUART1.sendValue(_breath, _earHB, _heartHB, _heartHB);
+  
 
   //Write data on Serial Monitor (uncomment only 1 line at the same time) :
   Serial.print(0);
@@ -66,11 +70,15 @@ void Sensors::acquire(int currentTime){
   Serial.print(",");
   Serial.print(_earHB);
   Serial.print(",");
-  Serial.print(_heartHB);
+  Serial.print(_heartHB - 400);
   Serial.print(",");
   Serial.print(_breath);
   Serial.print(",");
-  Serial.println(_accel);
+  Serial.print(_Accel.xvar * 25 + 500);
+  Serial.print(",");
+  Serial.print(_Accel.yvar * 25 + 500);
+  Serial.print(",");
+  Serial.println(_Accel.zvar * 25 + 500);
     
   //Record data if _record is true :
   if(_record == true){
@@ -83,7 +91,11 @@ void Sensors::acquire(int currentTime){
       MyFile.print(",");
       MyFile.print(_breath);
       MyFile.print(",");
-      MyFile.println(_accel);
+      MyFile.print(_Accel.xvar);
+      MyFile.print(",");
+      MyFile.print(_Accel.yvar);
+      MyFile.print(",");
+      MyFile.println(_Accel.zvar);
     }
   }
 }

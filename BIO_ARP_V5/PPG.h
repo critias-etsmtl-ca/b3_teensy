@@ -7,7 +7,7 @@ class PPG{
   public:
     PPG(int PPGpin);
     PPG();
-    int acquire();
+    int16_t acquire();
     void setPPGpin(int PPGpin);
     int getPPGpin();
   private:

@@ -6,12 +6,12 @@
 class Accel{
   public:
     Accel();
-    String acquire();
+    void acquire();
     void setaccelpin(int accelpin);
     int getaccelpin();
-    float Accel::acquirex;
-    float Accel::acquirey;
-    float Accel::acquirez;
+    float xvar;
+    float yvar;
+    float zvar;
 };
 
 #endif

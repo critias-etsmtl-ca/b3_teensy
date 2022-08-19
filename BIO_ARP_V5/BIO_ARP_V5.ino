@@ -18,11 +18,12 @@
 #include "Sensors.h"
 
 // Bounce objects to easily and reliably read the buttons
-Bounce buttonRecord = Bounce(0, 8);
-Bounce buttonStop =   Bounce(1, 8);  // 8 = 8 ms debounce time
+Bounce buttonRecord = Bounce(2, 8);
+Bounce buttonStop =   Bounce(3, 8);  // 8 = 8 ms debounce time
 
 //Global objects :
 const int chipSelect = BUILTIN_SDCARD;             // Select the right chip number for SPI communication
+int ledpin = 13;
 AudioShield AudioMic;
 Sensors Sensors;
 
@@ -30,6 +31,7 @@ Sensors Sensors;
 int loopTime = 0;
 int lastAcqTime = 0;
 int startTime = 0;
+int lastLight = 0;
 
 // Remember which mode we're doing
 // 0=stopped, 1=recording, 2=playing
@@ -38,8 +40,8 @@ void setup() {
   Serial.begin(9600);           // Set's up Serial Communication at certain speed.
   
   // Configure the pushbutton pins
-  pinMode(0, INPUT_PULLUP);
-  pinMode(1, INPUT_PULLUP);
+  pinMode(2, INPUT_PULLUP);
+  pinMode(3, INPUT_PULLUP);
 
   // Initialize the SD card
   if (!(SD.begin(BUILTIN_SDCARD))) {
@@ -72,14 +74,25 @@ void loop() {
       Sensors.stopRecording();              //On ferme le fichier capteurs de la carte SD
     }
   }
-  if (AudioMic.getMode() == 1) {            //Si on est en mode "record"
+  if (AudioMic.getMode() == 1) {                          //Si on est en mode "record"
     int currentTime = millis() - startTime;
-    AudioMic.continueRecording(currentTime);           //On fait l'acquisition et l'écriture des données microphone et capteurs
+    bool flag = AudioMic.continueRecording(currentTime);  //On fait l'acquisition et l'écriture des données microphone et capteurs
+    if(flag == true){                                     //Si le buffer du microphone est plein est que l'audio a été enregistré :
+      Sensors.acquire(currentTime);                       //On fait l'acquisition des capteurs
+      Sensors.continueRecording();                        //On écrit les données acquises sur la carte SD
+    }
+    //LED blinking program :
+    if((loopTime - lastLight) >= 500000){
+      digitalWrite(ledpin, !digitalRead(ledpin));
+      lastLight = loopTime;
+    }
   }
+  
   if(AudioMic.getMode() == 0){              //Si on est en mode "attente"
+    digitalWrite(ledpin, LOW);              //Eteint la LED
     Sensors.setRecordFlag(false);           //On désactive l'écriture des capteurs (normalement c'est déjà fait mais on est jamais trop prudent)
     if ((loopTime - lastAcqTime) >= 5800){
-      Sensors.acquire(0);                    //On fait l'acquisition des capteurs et on l'affiche sur le moniteur série
+      Sensors.acquire(0);                   //On fait l'acquisition des capteurs et on l'affiche sur le moniteur série
       lastAcqTime = loopTime;
     }
   }

@@ -23,13 +23,15 @@ ECG::ECG(){
   digitalWrite(_SDN, HIGH);
 }
 
-unsigned int ECG::acquire(){
-  unsigned int beatvalue=0;
+int16_t ECG::acquire(){
+  int16_t beatvalue=0;
   if((digitalRead(_LOp) == 1)||(digitalRead(_LOm) == 1)){ 
     //Serial.println("ECG error");
   }
   else{
     beatvalue = analogRead(_ecgpin);
+    //Serial.print("fin ECG     : ");
+    //Serial.println(micros());
   }
   return beatvalue;
 }

@@ -9,8 +9,10 @@ PPG::PPG(){
   _PPGpin = A2;
 }
 
-int PPG::acquire(){
-  int Signal = analogRead(_PPGpin);
+int16_t PPG::acquire(){
+  int16_t Signal = analogRead(_PPGpin);
+  //Serial.print("fin PPG     : ");
+  //Serial.println(micros());
   return Signal;
 }
 
