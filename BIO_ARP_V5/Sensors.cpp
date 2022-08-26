@@ -58,11 +58,13 @@ void Sensors::acquire(int currentTime){
   _earHB    = _SignalPPG.acquire();
   _heartHB  = _SignalECG.acquire();
   _Accel.acquire();
+  int16_t accelx = (int16_t)(_Accel.xvar * 25 + 500);
+  int16_t accely = (int16_t)(_Accel.yvar * 25 + 500);
+  int16_t accelz = (int16_t)(_Accel.zvar * 25 + 500);
 
   //Send sensor's data through UART1 :
-  _ComUART1.sendValue(_breath, _earHB, _heartHB, _heartHB);
+  _ComUART1.mainUART(_earHB, _heartHB, _breath, accelx, accely, accelz);
   
-
   //Write data on Serial Monitor (uncomment only 1 line at the same time) :
   Serial.print(0);
   Serial.print(",");

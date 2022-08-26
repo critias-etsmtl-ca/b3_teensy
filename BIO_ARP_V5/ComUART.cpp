@@ -2,44 +2,85 @@
 #include "ComUART.h"
 
 ComUART::ComUART(){
-  Serial1.begin(115200);
-  _val1[0]="";
-  _val1[1]="";
-  _val2[0]="";
-  _val2[1]="";
-  _val3[0]="";
-  _val3[1]="";
-  _val4[0]="";
-  _val4[1]="";
+  Serial8.begin(115200);
+  int i = 0;
 }
 
-void ComUART::sendValue(int16_t CPT1,int16_t CPT2,int16_t CPT3,int16_t CPT4) // Autant de variable que de valeurs de capteurs
-  
+void ComUART::mainUART(int16_t PPG, int16_t ECG, int16_t Jauge, int16_t accelx,int16_t accely,int16_t accelz){
+  buffering5ms(PPG, ECG, Jauge, accelx,accely,accelz);
+  if (i == 4)
   {
-    //Mis en forme de la donnée 16 bits en 2x8 bits :
-    _val1[0] = CPT1>>8;
-    _val1[1] = CPT1 & 0x00FF;
-    _val2[0] = CPT2>>8;
-    _val2[1] = CPT2 & 0x00FF;
-    _val3[0] = CPT3>>8;
-    _val3[1] = CPT3 & 0x00FF;
-    _val4[0] = CPT4>>8;
-    _val4[1] = CPT4 & 0x00FF;
-    // Ajouter des lignes si plus de capteurs 
+    sendingData();
+    i = 0;
+  }
+}
 
-    //Envoie de la donnée en UART PORT1
-    //Format 1 donnée => 2 x 8 bits 
-    //Data capteur 1   
-    Serial1.print(_val1[0]);
-    Serial1.print(_val1[1]);
-    //Data capteur 2 
-    Serial1.print(_val2[0]);
-    Serial1.print(_val2[1]);
-    //Data capteur 3 
-    Serial1.print(_val3[0]);
-    Serial1.print(_val3[1]);
-    //Data capteur 4 
-    Serial1.print(_val4[0]);
-    Serial1.print(_val4[1]);
-    //Ajouter des lignes si plus de capteurs    
- }
+void ComUART::buffering5ms(int16_t CPT1, int16_t CPT2, int16_t CPT3, int16_t CPT4, int16_t CPT5, int16_t CPT6) // Autant de variable que de valeurs de capteurs
+
+{
+
+  // ------------Mis en forme de la donnée 16 bits en 2 fois 8-----------------
+  
+  Val1[0+i] = CPT1 >> 8;
+  Val1[1+i] = CPT1 & 0x00FF;
+
+  Val2[0+i] = CPT2 >> 8;
+  Val2[1+i] = CPT2 & 0x00FF;
+
+  Val3[0+i] = CPT3 >> 8;
+  Val3[1+i] = CPT3 & 0x00FF;
+
+  Val4[0+i] = CPT4 >> 8;
+  Val4[1+i] = CPT4 & 0x00FF;
+
+  Val5[0+i] = CPT5>>8;
+  Val5[1+i] = CPT5 & 0x00FF;
+
+  Val6[0+i] = CPT6>>8;
+  Val6[1+i] = CPT6 & 0x00FF;
+
+  i += 2;
+  // Ajouter des lignes si plus de capteurs
+}
+
+void ComUART::sendingData()
+{
+  // ----------------------------------------------
+  buff[0] = Val1[0];
+  buff[1] = Val1[1];
+  
+  buff[2] = Val2[0];
+  buff[3] = Val2[1];
+  
+  buff[4] = Val3[0];
+  buff[5] = Val3[1];
+  
+  buff[6] = Val4[0];
+  buff[7] = Val4[1];
+  
+  buff[8] = Val5[0];
+  buff[9] = Val5[1];
+  
+  buff[10] = Val6[0];
+  buff[11] = Val6[1];
+  
+  buff[12] = Val1[2];
+  buff[13] = Val1[3];
+  
+  buff[14] = Val2[2];
+  buff[15] = Val2[3];
+  
+  buff[16] = Val3[2];
+  buff[17] = Val3[3];
+  
+  buff[18] = Val4[2];
+  buff[19] = Val4[3];
+  
+  buff[20] = Val5[2];
+  buff[21] = Val5[3];
+  
+  buff[22] = Val6[2];
+  buff[23] = Val6[3];
+  // ----------------------------------------------
+  Serial8.write(buff, 24);
+}
