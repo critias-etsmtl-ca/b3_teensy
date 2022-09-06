@@ -29,6 +29,7 @@ class Sensors{
     int16_t      _heartHB;
     bool         _record;
     int16_t      _breath;
+    int16_t      _therm;
 };
 
 #endif

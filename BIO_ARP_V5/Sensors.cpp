@@ -22,6 +22,7 @@ Sensors::Sensors(){
   _breath = 0;
   _earHB = 0;
   _heartHB = 0;
+  _therm = 0;
 }
 
 void Sensors::startRecording(){
@@ -39,6 +40,7 @@ void Sensors::startRecording(){
     }
   }
   MyFile = SD.open(fileName, FILE_WRITE);
+  MyFile.println("Time(ms),PPG,ECG,Gauge,Thermistor,Xaccel,Yaccel,Zaccel");
 }
 
 void Sensors::continueRecording(){
@@ -57,13 +59,14 @@ void Sensors::acquire(int currentTime){
   _breath   = _Breathing.acquire();
   _earHB    = _SignalPPG.acquire();
   _heartHB  = _SignalECG.acquire();
+  _therm    = analogRead(A3) * 2 - 200;
   _Accel.acquire();
   int16_t accelx = (int16_t)(_Accel.xvar * 25 + 500);
   int16_t accely = (int16_t)(_Accel.yvar * 25 + 500);
   int16_t accelz = (int16_t)(_Accel.zvar * 25 + 500);
 
   //Send sensor's data through UART1 :
-  _ComUART1.mainUART(_earHB, _heartHB, _breath, accelx, accely, accelz);
+  _ComUART1.mainUART(_earHB, _heartHB, _breath, accelx, accely, accelz, (int16_t)(analogRead(A3) * 2 - 200));
   
   //Write data on Serial Monitor (uncomment only 1 line at the same time) :
   Serial.print(0);
@@ -75,6 +78,8 @@ void Sensors::acquire(int currentTime){
   Serial.print(_heartHB - 400);
   Serial.print(",");
   Serial.print(_breath);
+  Serial.print(",");
+  Serial.print(_therm); // Thermistance : j'ai pas eu le temps de créer la classe
   Serial.print(",");
   Serial.print(_Accel.xvar * 25 + 500);
   Serial.print(",");
@@ -92,6 +97,8 @@ void Sensors::acquire(int currentTime){
       MyFile.print(_heartHB);
       MyFile.print(",");
       MyFile.print(_breath);
+      MyFile.print(",");
+      MyFile.print(_therm);
       MyFile.print(",");
       MyFile.print(_Accel.xvar);
       MyFile.print(",");

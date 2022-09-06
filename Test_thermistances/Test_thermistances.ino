@@ -1,11 +1,17 @@
 void setup() {
   // put your setup code here, to run once:
-  Serial.begin(9600);
+  Serial.begin(115200);
   
 }
 
 void loop() {
   // put your main code here, to run repeatedly:
-  Serial.println(analogRead(A0));
-  delay(100);
+  Serial.print(analogRead(A3));
+  Serial.print(",");
+  Serial.print(analogRead(A0));
+  Serial.print(",");
+  Serial.print(400);
+  Serial.print(",");
+  Serial.println(150);
+  delay(6);
 }

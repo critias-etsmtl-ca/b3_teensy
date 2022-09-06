@@ -1,9 +1,3 @@
-// Record sound as raw data to a SD card, and play it back.
-
-// Three pushbuttons need to be connected:
-//   Record Button: pin 0 to GND
-//   Stop Button:   pin 1 to GND
-
 #include <Bounce.h>
 #include <Audio.h>
 #include <Wire.h>
@@ -32,9 +26,6 @@ int loopTime = 0;
 int lastAcqTime = 0;
 int startTime = 0;
 int lastLight = 0;
-
-// Remember which mode we're doing
-// 0=stopped, 1=recording, 2=playing
 
 void setup() {
   Serial.begin(9600);           // Set's up Serial Communication at certain speed.
