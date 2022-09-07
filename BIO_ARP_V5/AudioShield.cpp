@@ -93,7 +93,7 @@ void AudioShield::continueJustStreaming(){
 
 void AudioShield::stopRecording(){
   Serial.println("stopRecording");
-  queue1.end();
+  //queue1.end();
   while (queue1.available() > 0) {
     frec.write((byte*)queue1.readBuffer(), 256);
     queue1.freeBuffer();
