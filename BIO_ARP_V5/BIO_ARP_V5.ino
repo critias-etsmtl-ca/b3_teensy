@@ -20,12 +20,13 @@ const int chipSelect = BUILTIN_SDCARD;             // Select the right chip numb
 int ledpin = 13;
 AudioShield AudioMic;
 Sensors Sensors;
+int mode = 0;
+bool buffer_flag = false;
 
 //Time objects :
-int loopTime = 0;
-int lastAcqTime = 0;
-int startTime = 0;
 int lastLight = 0;
+int currentTime = 0;
+int startTime = 0;
 
 void setup() {
   Serial.begin(9600);           // Set's up Serial Communication at certain speed.
@@ -42,49 +43,59 @@ void setup() {
       delay(500);
     }
   }
+  //Serial.println("Setup Done");
 }
 
 void loop() {
-  loopTime = micros();                      //On prend le temps de début de la boucle
-  
-  buttonRecord.update();                    //On vérifie l'état du bouton record
-  buttonStop.update();                      //On vérifie l'état du bouton stop
- 
-  if (buttonRecord.fallingEdge()) {         //Si on appui sur le bouton record
-    Serial.println("Record Button Press");
-    if (AudioMic.getMode() == 0) {          //Si on est en mode "attente"
-      AudioMic.startRecording();            //On initialise le fichier audio de la carte SD
-      Sensors.startRecording();             //On initialise le fichier capteurs de la carte SD
-      startTime = millis();
-    }
+// Dans tous les cas :
+  currentTime = millis();                     //On prend le temps de début de la boucle
+  buttonRecord.update();                      //On vérifie l'état du bouton record
+  buttonStop.update();                        //On vérifie l'état du bouton stop
+
+  buffer_flag = AudioMic.acquire();      // Acquisition de l'audio
+  if(buffer_flag == true){                     // Si les buffers audio sont remplis :
+    Sensors.acquire(currentTime - startTime); // Acquisition des capteurs
   }
-  if (buttonStop.fallingEdge()) {           //Si on appui sur le bouton stop
-    Serial.println("Stop Button Press");
-    if (AudioMic.getMode() == 1) {          //Si on est en mode "record"
-      AudioMic.stopRecording();             //On ferme le fichier audio de la carte SD
-      Sensors.stopRecording();              //On ferme le fichier capteurs de la carte SD
-    }
+
+// Actions sur transitions :
+  if((mode == 0)&&(buttonRecord.fallingEdge())){
+    AudioMic.startRecording();
+    Sensors.startRecording();
+    startTime = currentTime;
   }
-  if (AudioMic.getMode() == 1) {                          //Si on est en mode "record"
-    int currentTime = millis() - startTime;
-    bool flag = AudioMic.continueRecording(currentTime);  //On fait l'acquisition et l'écriture des données microphone et capteurs
-    if(flag == true){                                     //Si le buffer du microphone est plein est que l'audio a été enregistré :
-      Sensors.acquire(currentTime);                       //On fait l'acquisition des capteurs
-      Sensors.continueRecording();                        //On écrit les données acquises sur la carte SD
-    }
-    //LED blinking program :
-    if((loopTime - lastLight) >= 500000){
-      digitalWrite(ledpin, !digitalRead(ledpin));
-      lastLight = loopTime;
-    }
+  if((mode == 1)&&(buttonStop.fallingEdge())){
+    AudioMic.stopRecording();
+    Sensors.stopRecording();
+    digitalWrite(ledpin, LOW);
   }
-  
-  if(AudioMic.getMode() == 0){              //Si on est en mode "attente"
-    digitalWrite(ledpin, LOW);              //Eteint la LED
-    Sensors.setRecordFlag(false);           //On désactive l'écriture des capteurs (normalement c'est déjà fait mais on est jamais trop prudent)
-    if ((loopTime - lastAcqTime) >= 5800){
-      Sensors.acquire(0);                   //On fait l'acquisition des capteurs et on l'affiche sur le moniteur série
-      lastAcqTime = loopTime;
-    }
+
+// Machine à états :
+  switch (mode){
+    case 0 : //Mode sans écriture sur carte SD
+      if (buttonRecord.fallingEdge()){    // Si on appui sur le bouton Play, on passe au mode 1 (mode AVEC écriture sur la carte SD)
+        mode = 1;
+      }
+      else{
+        AudioMic.continueJustStreaming();    // La fonction d'acquisition de l'audio NE PEUT PAS écrire les données sur la carte SD
+        Sensors.continueJustStreaming();     // La fonction d'acquisition des capteurs NE PEUT PAS écrire les données sur la carte SD
+      }
+      break;
+    case 1 : //Mode avec écriture sur carte SD
+      if (buttonStop.fallingEdge()){      // Si on appui sur le bouton Stop, on passe au mode 0 (mode SANS écriture sur la carte SD)
+        mode = 0;
+      }
+      else{
+        AudioMic.continueRecording();     // La fonction d'acquisition de l'audio PEUT écrire les données sur la carte SD
+        Sensors.continueRecording();      // La fonction d'acquisition des capteurs PEUT écrire les données sur la carte SD
+      }
+      blinkingLight();
+      break;
   }
+}
+
+void blinkingLight(){
+  if((currentTime - lastLight) >= 500){       // Fonction LED qui clignote pendant qu'on écrit sur la carte SD
+        digitalWrite(ledpin, !digitalRead(ledpin)); // *************************************************************
+        lastLight = currentTime;                    // *************************************************************
+      }
 }

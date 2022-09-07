@@ -18,6 +18,7 @@ class Sensors{
     void stopRecording();
     void Sensors::acquire(int currentTime);
     void Sensors::setRecordFlag(bool record);
+    void continueJustStreaming();
   private:
     File  MyFile;
     Gauge        _Breathing;                                     // Create Gauge object with the Gauge class

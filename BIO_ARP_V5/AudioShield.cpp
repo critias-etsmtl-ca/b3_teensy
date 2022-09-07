@@ -30,6 +30,7 @@ AudioControlSGTL5000     sgtl5000_1;     //xy=265,212
 
 AudioShield::AudioShield(){
   const int _myInput = AUDIO_INPUT_MIC;
+  record_flag = false;
   // Audio connections require memory, and the record queue uses this memory to buffer incoming audio.
   AudioMemory(60);
   // Enable the audio shield, select input, and enable output
@@ -37,7 +38,8 @@ AudioShield::AudioShield(){
   sgtl5000_1.inputSelect(_myInput);
   sgtl5000_1.micGain(40);
   sgtl5000_1.volume(0.4);
-  _mode = 0.5;
+  queue1.begin();
+  Serial.println("queue 1 begin");
 }
 
 void AudioShield::startRecording(){
@@ -58,52 +60,51 @@ void AudioShield::startRecording(){
   }
   
   frec = SD.open(fileName1, FILE_WRITE);
-  if (frec) {
-    queue1.begin();
-    Serial.println("queue 1 begin");
-    _mode = 1;
-    Serial.print("mode = ");
-    Serial.println(_mode);
-    Serial.println("");
+}
+
+bool AudioShield::acquire(){
+  if (queue1.available() >= 2) {                  // Quand tous les buffers sont pleins
+    byte buffer[512];                             // MEMOIRE TAMPON
+    memcpy(buffer, queue1.readBuffer(), 256);     // COPIE LA 1ERE MOITIE DE READ BUFFER DANS LA MEMOIRE TAMPON
+    queue1.freeBuffer();                          // ON EFFACE CE QUI A ETE LU
+    memcpy(buffer+256, queue1.readBuffer(), 256); // COPIE LA 2EME MOITIE DE READ BUFFER DANS LA MEMOIRE TAMPON
+    queue1.freeBuffer();                          // ON EFFACE CE QUI RESTE
+    
+    if(record_flag = true){
+      frec.write(buffer, 512);                    // ON ECRIT TOUTE LA MEMOIRE TAMPON DANS LE FICHIER DE LA CARTE SD
+    }
+    return true;  
+    
+  }
+  else{return false;}
+}
+
+void AudioShield::continueRecording(){
+  if(record_flag == false){
+    record_flag = true;
   }
 }
 
-bool AudioShield::continueRecording(int currentTime){
-  if (queue1.available() >= 2) {                  //quand tous les buffers sont pleins
-    //Serial.print("début audio : ");
-    //Serial.println(micros());
-    byte buffer[512];                             //MEMOIRE TAMPON
-    memcpy(buffer, queue1.readBuffer(), 256);     //COPIE LA 1ERE MOITIE DE READ BUFFER DANS LA MEMOIRE TAMPON
-    queue1.freeBuffer();                          // ON EFFACE CE QUI A ETE LU
-    memcpy(buffer+256, queue1.readBuffer(), 256); //COPIE LA 2EME MOITIE DE READ BUFFER DANS LA MEMOIRE TAMPON
-    queue1.freeBuffer();                          // ON EFFACE CE QUI RESTE
-    frec.write(buffer, 512);                      // ON ECRIT TOUTE LA MEMOIRE TAMPON DANS LE FICHIER DE LA CARTE SD
-    return true;    
+void AudioShield::continueJustStreaming(){
+  if(record_flag == true){
+    record_flag = false;
   }
-  else{return false;}
 }
 
 void AudioShield::stopRecording(){
   Serial.println("stopRecording");
   queue1.end();
-  if (_mode == 1) {
-    while (queue1.available() > 0) {
-      frec.write((byte*)queue1.readBuffer(), 256);
-      queue1.freeBuffer();
-    }
-    frec.close();
+  while (queue1.available() > 0) {
+    frec.write((byte*)queue1.readBuffer(), 256);
+    queue1.freeBuffer();
   }
-  _mode = 0;
+  frec.close();
+}
+
+void AudioShield::setRecordFlag(bool flag){
+  record_flag = flag;
 }
 
 void AudioShield::adjustMicLevel(float level){
   sgtl5000_1.volume(level);
-}
-
-int AudioShield::getMode(){
-  return _mode;
-}
-
-void AudioShield::setMode(int mode){
-  _mode = mode;
 }

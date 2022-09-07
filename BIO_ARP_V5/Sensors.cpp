@@ -48,6 +48,11 @@ void Sensors::continueRecording(){
     _record = true;
   }
 }
+void Sensors::continueJustStreaming(){
+  if(_record == true){
+    _record = false;
+  }
+}
 
 void Sensors::stopRecording(){
   _record = false;

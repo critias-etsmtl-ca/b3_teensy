@@ -7,17 +7,15 @@ class AudioShield{
   public:
     AudioShield();
     void startRecording();
-    bool continueRecording(int currentTime);
+    bool acquire();
+    void continueRecording();
+    void continueJustStreaming();
     void stopRecording();
-    void startPlaying();
-    void continuePlaying();
-    void stopPlaying();
+    void setRecordFlag(bool flag);
     void adjustMicLevel(float level);
-    int getMode();
-    void setMode(int mode);
   private:
-    int _mode;
     File frec;
+    bool record_flag;
    
 };
 
