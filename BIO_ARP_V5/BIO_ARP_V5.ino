@@ -42,12 +42,10 @@ void setup() {
   pinMode(stopPin, INPUT_PULLUP);
 
   // Initialize the SD card
-  if (!(SD.begin(BUILTIN_SDCARD))) {
+  while (!(SD.begin(BUILTIN_SDCARD))) {
     // stop here if no SD card, but print a message
-    while (1) {
       Serial.println("Unable to access the SD card");
       delay(500);
-    }
   }
   //Serial.println("Setup Done");
 }
@@ -58,20 +56,20 @@ void loop() {
   buttonRecord.update();                      //On vérifie l'état du bouton record
   buttonStop.update();                        //On vérifie l'état du bouton stop
 
-  buffer_flag = AudioMic.acquire();           // Acquisition de l'audio
+  buffer_flag = AudioMic.acquire(currentTime - startTime);           // Acquisition de l'audio
   if(buffer_flag == true){                    // Si les buffers audio sont remplis :
-    Sensors.acquire(currentTime - startTime);   // Acquisition des capteurs
+ //   Sensors.acquire(currentTime - startTime);   // Acquisition des capteurs
   }
 
 // Actions sur transitions :
   if((mode == 0)&&(buttonRecord.fallingEdge())){  // Transition état 0 vers état 1
     AudioMic.startRecording();                      // Création du fichier AUDIO dans la carte SD
-    Sensors.startRecording();                       // Création du fichier SENSOR dans la carte SD
+  //  Sensors.startRecording();                       // Création du fichier SENSOR dans la carte SD
     startTime = currentTime;                        // Relevé du temps de commencement de l'enregistrement
   }
   if((mode == 1)&&(buttonStop.fallingEdge())){    // Transition état 1 vers état 0
     AudioMic.stopRecording();                       // Fermeture du fichier AUDIO dans la carte SD
-    Sensors.stopRecording();                        // Fermeture du fichier SENSOR dans la carte SD
+  //  Sensors.stopRecording();                        // Fermeture du fichier SENSOR dans la carte SD
     digitalWrite(ledpin, LOW);                      // On éteint la LED (qui clignotait si ce n'est pas le premier enregistrement depuis que la Teensy est allumée
   }
 
@@ -83,7 +81,7 @@ void loop() {
       }
       else{                               // Sinon :
         AudioMic.continueJustStreaming();   // La fonction d'acquisition de l'audio NE PEUT PAS écrire les données sur la carte SD
-        Sensors.continueJustStreaming();    // La fonction d'acquisition des capteurs NE PEUT PAS écrire les données sur la carte SD
+     //   Sensors.continueJustStreaming();    // La fonction d'acquisition des capteurs NE PEUT PAS écrire les données sur la carte SD
       }
       break;
     case 1 : //Mode avec écriture sur carte SD
@@ -92,7 +90,7 @@ void loop() {
       }
       else{                               // Sinon :
         AudioMic.continueRecording();       // La fonction d'acquisition de l'audio PEUT écrire les données sur la carte SD
-        Sensors.continueRecording();        // La fonction d'acquisition des capteurs PEUT écrire les données sur la carte SD
+    //    Sensors.continueRecording();        // La fonction d'acquisition des capteurs PEUT écrire les données sur la carte SD
       }
       blinkingLight();                    // On fait clignoter la LED pour informer l'utilisateur que le système enregistre sur la carte SD
       break;

@@ -61,19 +61,23 @@ void Sensors::stopRecording(){
 
 void Sensors::acquire(int currentTime){
   //Acquire sensors's data :
+
+  char FileBuffer[500];
+
   _breath   = _Breathing.acquire();
   _earHB    = _SignalPPG.acquire();
   _heartHB  = _SignalECG.acquire();
-  _therm    = analogRead(A3) * 2 - 200;
+  _therm    = (int16_t)(analogRead(A3) * 2 - 200);
   _Accel.acquire();
-  int16_t accelx = (int16_t)(_Accel.xvar * 25 + 500);
-  int16_t accely = (int16_t)(_Accel.yvar * 25 + 500);
-  int16_t accelz = (int16_t)(_Accel.zvar * 25 + 500);
+  _accelx = (int16_t)(_Accel.xvar * 25 + 500);
+  _accely = (int16_t)(_Accel.yvar * 25 + 500);
+  _accelz = (int16_t)(_Accel.zvar * 25 + 500);
 
   //Send sensor's data through UART1 :
-  _ComUART1.mainUART(_earHB, _heartHB, _breath, accelx, accely, accelz, (int16_t)(analogRead(A3) * 2 - 200));
+  _ComUART1.mainUART(_earHB, _heartHB, _breath, _accelx, _accely, _accelz, _therm);
   
   //Write data on Serial Monitor (uncomment only 1 line at the same time) :
+  /*
   Serial.print(0);
   Serial.print(",");
   Serial.print(1000);
@@ -90,11 +94,17 @@ void Sensors::acquire(int currentTime){
   Serial.print(",");
   Serial.print(_Accel.yvar * 25 + 500);
   Serial.print(",");
-  Serial.println(_Accel.zvar * 25 + 500);
+  Serial.println(_Accel.zvar * 25 + 500);*/
     
   //Record data if _record is true :
+  sprintf(FileBuffer,"%d,%d,%d,%d,%d,%f,%f,%f",
+             currentTime,_earHB,_heartHB,_breath,_therm,_Accel.xvar,_Accel.yvar,_Accel.zvar);
+
   if(_record == true){
     if(MyFile){
+/* 
+      MyFile.println(FileBuffer);    
+            
       MyFile.print(currentTime);
       MyFile.print(",");
       MyFile.print(_earHB);
@@ -109,7 +119,7 @@ void Sensors::acquire(int currentTime){
       MyFile.print(",");
       MyFile.print(_Accel.yvar);
       MyFile.print(",");
-      MyFile.println(_Accel.zvar);
+      MyFile.println(_Accel.zvar);*/
     }
   }
 }

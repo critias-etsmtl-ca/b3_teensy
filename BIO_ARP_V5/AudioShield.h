@@ -2,12 +2,13 @@
 #define AudioShield_h
 
 #include "Arduino.h"
+#include "Sensors.h"
 
 class AudioShield{
   public:
     AudioShield();
     void startRecording();
-    bool acquire();
+    bool acquire(int currentTime);
     void continueRecording();
     void continueJustStreaming();
     void stopRecording();
@@ -16,6 +17,7 @@ class AudioShield{
   private:
     File frec;
     bool record_flag;
+    Sensors Sensors; 
    
 };
 

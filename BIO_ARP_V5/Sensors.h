@@ -26,11 +26,17 @@ class Sensors{
     ECG          _SignalECG;                                     // Create signalECG object with the ECG class
     Accel        _Accel;                                         // Create accel object with the Accel class
     ComUART      _ComUART1;
+  public : 
     int16_t      _earHB;
     int16_t      _heartHB;
     bool         _record;
     int16_t      _breath;
     int16_t      _therm;
+    
+    int16_t _accelx ;
+    int16_t _accely ;
+    int16_t _accelz ;
+
 };
 
 #endif

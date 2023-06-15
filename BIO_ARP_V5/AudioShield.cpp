@@ -60,21 +60,34 @@ void AudioShield::startRecording(){
   }
   
   frec = SD.open(fileName1, FILE_WRITE);
+  
 }
 
-bool AudioShield::acquire(){
+bool AudioShield::acquire(int currentTime){
+
   if (queue1.available() >= 2) {                  // Quand tous les buffers sont pleins
-    byte buffer[512];                             // MEMOIRE TAMPON
-    memcpy(buffer, queue1.readBuffer(), 256);     // COPIE LA 1ERE MOITIE DE READ BUFFER DANS LA MEMOIRE TAMPON
+    byte buffer[384];                             // MEMOIRE TAMPON
+    memcpy(buffer, queue1.readBuffer(), 192);     // COPIE LA 1ERE MOITIE DE READ BUFFER DANS LA MEMOIRE TAMPON
     queue1.freeBuffer();                          // ON EFFACE CE QUI A ETE LU
-    memcpy(buffer+256, queue1.readBuffer(), 256); // COPIE LA 2EME MOITIE DE READ BUFFER DANS LA MEMOIRE TAMPON
+    memcpy(buffer+192, queue1.readBuffer(), 192); // COPIE LA 2EME MOITIE DE READ BUFFER DANS LA MEMOIRE TAMPON
     queue1.freeBuffer();                          // ON EFFACE CE QUI RESTE
     
+    Sensors.acquire(currentTime);
+
     if(record_flag = true){
-      frec.write(buffer, 512);                    // ON ECRIT TOUTE LA MEMOIRE TAMPON DANS LE FICHIER DE LA CARTE SD
+      frec.write(buffer, 384);
+
+      frec.write(&currentTime, sizeof(currentTime));
+      frec.write(&Sensors._earHB, sizeof(Sensors._earHB));
+      frec.write(&Sensors._heartHB, sizeof(Sensors._heartHB));
+      frec.write(&Sensors._breath, sizeof(Sensors._breath));
+      frec.write(&Sensors._therm, sizeof(Sensors._therm));
+      frec.write(&Sensors._accelx, sizeof(Sensors._accelx));
+      frec.write(&Sensors._accely, sizeof(Sensors._accely));
+      frec.write(&Sensors._accelz, sizeof(Sensors._accelz));
+
     }
     return true;  
-    
   }
   else{return false;}
 }
@@ -95,7 +108,7 @@ void AudioShield::stopRecording(){
   Serial.println("stopRecording");
   //queue1.end();
   while (queue1.available() > 0) {
-    frec.write((byte*)queue1.readBuffer(), 256);
+    frec.write((byte*)queue1.readBuffer(), 192);
     queue1.freeBuffer();
   }
   frec.close();
