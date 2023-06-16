@@ -7,13 +7,15 @@
 #include "AudioShield.h"
 #include "Sensors.h"
 
-#define FILE_BASE_NAME "Audio"
-
+#define FILE_BASE_NAME "ALL_DATA"
+#define SIZE_BUFFER 192
+#define SIZE_HALF_BUFFER SIZE_BUFFER/2
 //Other Global Variables :
 const uint8_t BASE_NAME_SIZE = sizeof(FILE_BASE_NAME) - 1;
 char fileName1[] = FILE_BASE_NAME "00.raw";
 
 extern Sensors Sensors;
+
 
 // GUItool: begin automatically generated code
 AudioInputI2S            i2s2;           //xy=105,63
@@ -66,16 +68,16 @@ void AudioShield::startRecording(){
 bool AudioShield::acquire(int currentTime){
 
   if (queue1.available() >= 2) {                  // Quand tous les buffers sont pleins
-    byte buffer[384];                             // MEMOIRE TAMPON
-    memcpy(buffer, queue1.readBuffer(), 192);     // COPIE LA 1ERE MOITIE DE READ BUFFER DANS LA MEMOIRE TAMPON
+    byte buffer[SIZE_BUFFER];                             // MEMOIRE TAMPON
+    memcpy(buffer, queue1.readBuffer(), SIZE_HALF_BUFFER);     // COPIE LA 1ERE MOITIE DE READ BUFFER DANS LA MEMOIRE TAMPON
     queue1.freeBuffer();                          // ON EFFACE CE QUI A ETE LU
-    memcpy(buffer+192, queue1.readBuffer(), 192); // COPIE LA 2EME MOITIE DE READ BUFFER DANS LA MEMOIRE TAMPON
+    memcpy(buffer+SIZE_HALF_BUFFER, queue1.readBuffer(), SIZE_HALF_BUFFER); // COPIE LA 2EME MOITIE DE READ BUFFER DANS LA MEMOIRE TAMPON
     queue1.freeBuffer();                          // ON EFFACE CE QUI RESTE
     
     Sensors.acquire(currentTime);
 
     if(record_flag = true){
-      frec.write(buffer, 384);
+      frec.write(buffer, sizeof(buffer));
 
       frec.write(&currentTime, sizeof(currentTime));
       frec.write(&Sensors._earHB, sizeof(Sensors._earHB));
@@ -108,7 +110,7 @@ void AudioShield::stopRecording(){
   Serial.println("stopRecording");
   //queue1.end();
   while (queue1.available() > 0) {
-    frec.write((byte*)queue1.readBuffer(), 192);
+    frec.write((byte*)queue1.readBuffer(), SIZE_HALF_BUFFER);
     queue1.freeBuffer();
   }
   frec.close();
