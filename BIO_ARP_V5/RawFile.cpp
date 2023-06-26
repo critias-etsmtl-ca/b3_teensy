@@ -64,7 +64,6 @@ void RawFile::Recording(int currentTime) {
     memcpy(ptr, AudioMic.audio_buffer, sizeof(AudioMic.audio_buffer));
     ptr += sizeof(AudioMic.audio_buffer);
     memcpy(ptr, &csvData, sizeof(csvData));
-d
     // frec.write(AudioMic.audio_buffer, sizeof(AudioMic.audio_buffer));
     // frec.write(&csvData.currentTime, sizeof(csvData.currentTime));
     // frec.write(&csvData.earHB, sizeof(csvData.earHB));
