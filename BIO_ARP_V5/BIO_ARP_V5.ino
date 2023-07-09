@@ -30,7 +30,6 @@ int startTime = 0;    // Temps de début de l'enregistrement sur carte SD
 
 //Private local function
 void blinkingLight();
-void serial_tx_sensors();
 
 
 //Others Global variables :
@@ -101,25 +100,3 @@ void blinkingLight() {
   }
 }
 
-void serial_tx_sensors(){
-
-  char FileBuffer[50];
-  //Faire la meme chose pour l'ecriture SD
-  static int tx = 0;
-  tx += 1;
- // if (tx == 10) {
- //   sprintf(FileBuffer, "%d,%d,%d,%d,%d,%f,%f,%f",
- //       RawFile.csvData.currentTime, 
- //       RawFile.csvData.earHB, 
- //       RawFile.csvData.heartHB,
- //       RawFile.csvData.breath, 
- //       RawFile.csvData.therm, 
- //       RawFile.csvData.accelx, 
- //       RawFile.csvData.accely, 
- //       RawFile.csvData.accelz);
-//
- //   Serial.println(FileBuffer);
- //   tx = 0;
- // }
-
-}

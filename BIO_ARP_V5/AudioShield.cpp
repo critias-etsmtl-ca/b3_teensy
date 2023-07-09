@@ -1,5 +1,4 @@
 #include <Bounce.h>
-#include <Audio.h>
 #include <Wire.h>
 #include <SPI.h>
 #include <SD.h>
@@ -27,13 +26,15 @@ AudioControlSGTL5000 sgtl5000_1;  //xy=265,212
 AudioShield::AudioShield() {
   const int _myInput = AUDIO_INPUT_MIC;
   // Audio connections require memory, and the record queue uses this memory to buffer incoming audio.
-  AudioMemory(60);
+  AudioMemory(6);
   // Enable the audio shield, select input, and enable output
   sgtl5000_1.enable();
   sgtl5000_1.inputSelect(_myInput);
   sgtl5000_1.micGain(40);
   sgtl5000_1.volume(0.4);
+
   queue1.begin();
+
   Serial.println("queue 1 begin");
 }
 

@@ -4,9 +4,10 @@ import struct
 import datetime
 import tkinter as tk
 from tkinter import filedialog, messagebox
+import pandas as pd
 
 
-SIZE_BUFFER_AUDIO = 192
+SIZE_BUFFER_AUDIO = 256
 SIZE_BUFFER_TIME = 4
 SIZE_BUFFER_SENSOR = 20
 
@@ -88,3 +89,10 @@ save_audio_to_wav(audio_data, output_wav_file)
 
 output_csv_file = f"{output_folder}/B3_DATA_SENSORS_{datetime_string}.csv"
 save_data_to_csv(time_data, sensor_data, output_csv_file)
+
+
+
+
+
+
+
