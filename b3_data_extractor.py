@@ -7,7 +7,7 @@ from tkinter import filedialog, messagebox
 import pandas as pd
 
 
-SIZE_BUFFER_AUDIO = 256
+SIZE_BUFFER_AUDIO = 192
 SIZE_BUFFER_TIME = 4
 SIZE_BUFFER_SENSOR = 20
 
