@@ -38,6 +38,16 @@ int ledpin = 13;                        // Pin de la LED (13 pour celle intégr�
 int mode = 0;                           // Intialisation de l'état de la machine à états
 bool buffer_flag = false;               // Booléen permettant de savoir quand les buffers audio sont remplis
 
+
+/**
+ * @brief Fonction de configuration exécutée une seule fois au démarrage du programme.
+ *
+ * La fonction `setup()` est appelée une seule fois au démarrage du programme Arduino.
+ * Elle configure la communication série (UART) à une vitesse de 115200 bauds.
+ * Elle configure les broches des boutons-poussoirs `recPin` et `stopPin` en tant que broches d'entrée avec résistance de rappel activée (INPUT_PULLUP).
+ * Elle initialise la carte SD en utilisant `SD.begin(BUILTIN_SDCARD)`.
+ * Si la carte SD n'est pas accessible, elle affiche "Unable to access the SD card" sur le moniteur série et attend pendant 500 ms avant de réessayer.
+ */
 void setup() {
   Serial.begin(115200);  // Set's up Serial Communication at certain speed.
 
@@ -54,6 +64,22 @@ void setup() {
   //Serial.println("Setup Done");
 }
 
+/**
+ * @brief Fonction principale qui s'exécute en boucle indéfiniment après la configuration.
+ *
+ * La fonction `loop()` est exécutée en boucle une fois que la fonction `setup()` a été exécutée au démarrage du programme.
+ * Dans cette boucle, le code est exécuté en continu jusqu'à ce que l'alimentation soit coupée ou que le programme soit interrompu.
+ * À chaque itération de la boucle :
+ * - On met à jour la variable `currentTime` avec la valeur actuelle de millis() (temps écoulé depuis le démarrage du programme).
+ * - On vérifie l'état du bouton `buttonRecord` en appelant la fonction `update()` pour savoir s'il a été pressé ou relâché.
+ * - On vérifie l'état du bouton `buttonStop` de la même manière.
+ * - On enregistre les données avec la fonction `RawFile.Recording(currentTime - startTime)`.
+ * - On utilise une machine à états (switch-case) pour déterminer le comportement du programme en fonction du mode actuel.
+ *   - Si le mode est 0 (mode sans écriture sur carte SD) et le bouton `buttonRecord` est appuyé, on passe au mode 1 (mode avec écriture sur carte SD) en appelant `RawFile.startRecording()`.
+ *   - Si le mode est 0 et le bouton `buttonRecord` n'est pas appuyé, on continue le streaming des données sans enregistrement sur la carte SD en appelant `RawFile.continueJustStreaming()`.
+ *   - Si le mode est 1 (mode avec écriture sur carte SD) et le bouton `buttonStop` est appuyé, on arrête l'enregistrement sur la carte SD en appelant `RawFile.stopRecording()`, on éteint la LED (`digitalWrite(ledpin, LOW)`), et on passe au mode 0 (mode sans écriture sur carte SD).
+ *   - Si le mode est 1 et le bouton `buttonStop` n'est pas appuyé, on continue l'enregistrement sur la carte SD en appelant `RawFile.continueRecording()`, et on fait clignoter la LED en appelant `blinkingLight()` pour informer l'utilisateur que le système enregistre sur la carte SD.
+ */
 void loop() {
   // Dans tous les cas :
   currentTime = millis();  //On prend le temps de début de la boucle
@@ -93,6 +119,14 @@ void loop() {
   }
 }
 
+/**
+ * @brief Fait clignoter la LED pendant l'enregistrement sur la carte SD.
+ *
+ * La fonction `blinkingLight()` est utilisée pour faire clignoter la LED pendant l'enregistrement sur la carte SD.
+ * Elle vérifie si le temps écoulé depuis la dernière inversion de l'état de la LED (lastLight) est supérieur ou égal à 500 millisecondes (0,5 seconde).
+ * Si c'est le cas, elle inverse l'état de la LED en utilisant `digitalWrite(ledpin, !digitalRead(ledpin))`, ce qui permet de faire clignoter la LED.
+ * Elle met ensuite à jour le temps de la dernière inversion (lastLight) avec le temps actuel (currentTime) pour être utilisé lors de la prochaine itération.
+ */
 void blinkingLight() {
   if ((currentTime - lastLight) >= 500) {        // Fonction LED qui clignote pendant qu'on écrit sur la carte SD
     digitalWrite(ledpin, !digitalRead(ledpin));  // *************************************************************
