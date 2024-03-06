@@ -13,9 +13,18 @@ typedef struct {
   int16_t heartHB;
   int16_t breath;
   int16_t therm;
-  float accelx;
-  float accely;
-  float accelz;
+  
+  float acceleration_x;
+  float acceleration_y;
+  float acceleration_z;
+
+  float gyro_x;
+  float gyro_y;
+  float gyro_z;
+
+  float magnetic_x;
+  float magnetic_y;
+  float magnetic_z;
 } csvData;
 
 

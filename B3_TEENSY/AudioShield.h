@@ -1,4 +1,3 @@
-git #ifndef AudioShield_h
 #define AudioShield_h
 
 
@@ -18,5 +17,3 @@ class AudioShield{
     int getAvailableQueue();
     byte audio_buffer[SIZE_BUFFER_AUDIO];  
 };
-
-#endif

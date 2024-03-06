@@ -63,9 +63,17 @@ bool RawFile::acquire(int currentTime) {
     csvData.breath = _Breathing.acquire();
     csvData.therm = (int16_t)(analogRead(A3) * 2 - 200);
     _Accel.acquire();
-    csvData.accelx = _Accel.xvar;
-    csvData.accely = _Accel.yvar;
-    csvData.accelz = _Accel.zvar;
+    csvData.acceleration_x = _Accel.acceleration_x;
+    csvData.acceleration_y = _Accel.acceleration_y;
+    csvData.acceleration_z = _Accel.acceleration_z;
+
+    csvData.gyro_x = _Accel.gyro_x;
+    csvData.gyro_y = _Accel.gyro_y;
+    csvData.gyro_z = _Accel.gyro_z;
+
+    csvData.magnetic_x = _Accel.magnetic_x;
+    csvData.magnetic_y = _Accel.magnetic_y;
+    csvData.magnetic_z = _Accel.magnetic_z;
 
     return true;
   }
@@ -102,19 +110,30 @@ void RawFile::Recording(int currentTime) {
     tx++;
     
     if (tx == 20) {
-      sprintf(FileBuffer, "%d,%d,%d,%d,%d,%f,%f,%f",
+      sprintf(FileBuffer, "%d,%d,%d,%d,%d,%f,%f,%f,%f,%f,%f,%f,%f,%f",
               csvData.currentTime,
               csvData.earHB,
               csvData.heartHB,
               csvData.breath,
-              csvData.therm,
-              csvData.accelx,
-              csvData.accely,
-              csvData.accelz);
+              csvData.therm, 
+              csvData.acceleration_x,
+              csvData.acceleration_y,
+              csvData.acceleration_z,
+              csvData.gyro_x,
+              csvData.gyro_y,
+              csvData.gyro_z,
+              csvData.magnetic_x,
+              csvData.magnetic_y,
+              csvData.magnetic_z);
       Serial.println(FileBuffer);
       tx = 0;
     }
-    _ComUART1.mainUART(csvData.earHB, csvData.heartHB / 3, csvData.breath/3 , csvData.therm / 2, csvData.accelx * 15, csvData.accely * 15, csvData.accelz * 15);
+    _ComUART1.mainUART(csvData.earHB, csvData.heartHB / 3, csvData.breath/3 , csvData.therm / 2,
+    csvData.acceleration_x * 15, csvData.acceleration_y * 15, csvData.acceleration_z * 15);
+    //_ComUART1.mainUART(csvData.earHB, csvData.heartHB / 3, csvData.breath/3 , csvData.therm / 2,
+    //csvData.acceleration_x * 15, csvData.acceleration_y * 15, csvData.acceleration_z * 15,
+    //csvData.gyro_x * 15, csvData.gyro_y * 15, csvData.gyro_z * 15,
+    //csvData.magnetic_x * 15, csvData.magnetic_y * 15, csvData.magnetic_z * 15);
   }
 }
 

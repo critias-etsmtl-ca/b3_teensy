@@ -1,18 +1,31 @@
 #include "Arduino.h"
 #include "Accel.h"
-#include <Wire.h>
-#include <SPI.h>
-#include <Adafruit_LIS3DH.h>
-#include <Adafruit_Sensor.h>
+//#include <Wire.h>
+//#include <SPI.h>
+//#include <Adafruit_LIS3DH.h>
+//#include <Adafruit_Sensor.h>
+
+// Demo for getting individual unified sensor data from the ICM20948
+#include <Adafruit_ICM20948.h>
+#include <Adafruit_ICM20X.h>
+
+Adafruit_ICM20948 icm;
+Adafruit_Sensor *icm_temp, *icm_accel, *icm_gyro, *icm_mag;
 
 // Used for software SPI
-#define LIS3DH_CLK 27
-#define LIS3DH_MISO 39
-#define LIS3DH_MOSI 26
+//#define LIS3DH_CLK 27
+//#define LIS3DH_MISO 39
+//#define LIS3DH_MOSI 26
 // Used for hardware & software SPI
-#define LIS3DH_CS 37
+//#define LIS3DH_CS 37
 // software SPI
-Adafruit_LIS3DH lis = Adafruit_LIS3DH(LIS3DH_CS, LIS3DH_MOSI, LIS3DH_MISO, LIS3DH_CLK);
+//Adafruit_LIS3DH lis = Adafruit_LIS3DH(LIS3DH_CS, LIS3DH_MOSI, LIS3DH_MISO, LIS3DH_CLK);
+
+#define ICM_CS 37
+// For software-SPI mode we need SCK/MOSI/MISO pins
+#define ICM_SCK 27
+#define ICM_MISO 39
+#define ICM_MOSI 26
 
 /**
  * @brief Constructeur de la classe Accel.
@@ -23,8 +36,9 @@ Adafruit_LIS3DH lis = Adafruit_LIS3DH(LIS3DH_CS, LIS3DH_MOSI, LIS3DH_MISO, LIS3D
  * Ensuite, il affiche le taux de données du capteur (la vitesse à laquelle il envoie les mesures) sur le moniteur série.
  * Il initialise les variables xvar, yvar et zvar à zéro.
  */
+ 
 Accel::Accel(){
-  if (! lis.begin(0x18)) {   // change this to 0x19 for alternative i2c address
+  /*if (! lis.begin(0x18)) {   // change this to 0x19 for alternative i2c address
     Serial.println("Couldnt start");
     while (1) yield();
   }
@@ -46,7 +60,44 @@ Accel::Accel(){
 
   xvar = 0;
   yvar = 0;
-  zvar = 0;
+  zvar = 0;*/
+  Serial.println("Adafruit ICM20948 test!");
+
+  if (!icm.begin_I2C()) {
+     //if (!icm.begin_SPI(ICM_CS)) {
+  //if (!icm.begin_SPI(ICM_CS, ICM_SCK, ICM_MISO, ICM_MOSI)) {
+    Serial.println("Failed to find ICM20948 chip");
+    while (1) {
+      delay(10);
+    }
+  }
+
+  Serial.println("ICM20948 Found!");
+  icm_temp = icm.getTemperatureSensor();
+  icm_temp->printSensorDetails();
+
+  icm_accel = icm.getAccelerometerSensor();
+  icm_accel->printSensorDetails();
+
+  icm_gyro = icm.getGyroSensor();
+  icm_gyro->printSensorDetails();
+
+  icm_mag = icm.getMagnetometerSensor();
+  icm_mag->printSensorDetails();
+
+    temperature=0;
+
+    acceleration_x=0;
+    acceleration_y=0;
+    acceleration_z=0;
+
+    gyro_x=0;
+    gyro_y=0;
+    gyro_z=0;
+
+    magnetic_x=0;
+    magnetic_y=0;
+    magnetic_z=0;
 }
 
 
@@ -60,8 +111,9 @@ Accel::Accel(){
  * 
  * @note Les valeurs d'accélération sont stockées dans les variables xvar, yvar et zvar de la classe Accel.
  */
+ 
 void Accel::acquire(){
-  lis.read();
+  /*lis.read();
 
   //Serial.print("fin accel   : ");
   //Serial.println(micros());
@@ -71,5 +123,31 @@ void Accel::acquire(){
 
   xvar = event.acceleration.x;
   yvar = event.acceleration.y;
-  zvar = event.acceleration.z;
+  zvar = event.acceleration.z;*/
+  //  /* Get a new normalized sensor event */
+  sensors_event_t accel;
+  sensors_event_t gyro;
+  sensors_event_t temp;
+  sensors_event_t mag;
+  icm_temp->getEvent(&temp);
+  icm_accel->getEvent(&accel);
+  icm_gyro->getEvent(&gyro);
+  icm_mag->getEvent(&mag);
+
+  temperature=temp.temperature;
+
+  acceleration_x = accel.acceleration.x;
+  acceleration_y = accel.acceleration.y;
+  acceleration_z = accel.acceleration.z;
+
+  /* Display the results (rotation is measured in rad/s) */
+  gyro_x = gyro.gyro.x;
+  gyro_y = gyro.gyro.y;
+  gyro_z = gyro.gyro.z;
+
+  magnetic_x = mag.magnetic.x;
+  magnetic_y = mag.magnetic.y;
+  magnetic_z = mag.magnetic.z;
+
+  
 }
