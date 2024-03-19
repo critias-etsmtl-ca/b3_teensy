@@ -5,7 +5,7 @@
 
 #define FILE_BASE_NAME "ALL_DATA"
 
-#define SIZE_BUFFER SIZE_BUFFER_AUDIO + 35     // depend on the csvdata size (actually 24) 13 capteurs qui necessite 2 byte = 34 bytes + 1 byte pour le temps = 35
+#define SIZE_BUFFER SIZE_BUFFER_AUDIO + 44     // depend on the csvdata size (actually 24) 13 capteurs qui necessite 2 byte = 34 bytes + 1 byte pour le temps = 35
 
 const int chipSelect = BUILTIN_SDCARD;
 const uint8_t BASE_NAME_SIZE = sizeof(FILE_BASE_NAME) - 1;
