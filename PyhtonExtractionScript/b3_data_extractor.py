@@ -8,7 +8,7 @@ import pandas as pd
 
 SIZE_BUFFER_AUDIO = 192
 SIZE_BUFFER_TIME = 4
-SIZE_BUFFER_SENSOR = 20
+SIZE_BUFFER_SENSOR = 44
 
 SIZE_BUFFER_ALL = SIZE_BUFFER_AUDIO + SIZE_BUFFER_TIME + SIZE_BUFFER_SENSOR
 
@@ -58,7 +58,13 @@ def save_data_to_csv(time_data, sensor_data, output_file):
                          device_name + ' Thermistor',
                          device_name + ' Xaccel',
                          device_name + ' Yaccel',
-                         device_name + ' Zaccel'])
+                         device_name + ' Zaccel',
+                         device_name + ' Xgyro',
+                         device_name + ' Ygyro',
+                         device_name + ' Zgyro',
+                         device_name + ' Xmag',
+                         device_name + ' Ymag',
+                         device_name + ' Zmag'])
         # Parcours les données de temps et de capteurs pour les enregistrer dans le fichier CSV
         for time, sensors in zip(time_data, sensor_data):
             time_value = int.from_bytes(time, byteorder='little', signed=False) 
@@ -71,6 +77,12 @@ def save_data_to_csv(time_data, sensor_data, output_file):
                 xaccel_value = struct.unpack('f',sensors[i+8:i+12])[0]
                 yaccel_value = struct.unpack('f',sensors[i+12:i+16])[0]
                 zaccel_value = struct.unpack('f',sensors[i+16:i+20])[0]
+                xgyro_value = struct.unpack('f',sensors[i+20:i+24])[0]
+                ygyro_value = struct.unpack('f',sensors[i+24:i+28])[0]
+                zgyro_value = struct.unpack('f',sensors[i+28:i+32])[0]
+                xmag_value = struct.unpack('f',sensors[i+32:i+36])[0]
+                ymag_value = struct.unpack('f',sensors[i+36:i+40])[0]
+                zmag_value = struct.unpack('f',sensors[i+40:i+44])[0]
                 
                 row.append((ppg_value))
                 row.append((ecg_value))
@@ -79,6 +91,12 @@ def save_data_to_csv(time_data, sensor_data, output_file):
                 row.append((xaccel_value))
                 row.append((yaccel_value))
                 row.append((zaccel_value))
+                row.append((xgyro_value))
+                row.append((ygyro_value))
+                row.append((zgyro_value))
+                row.append((xmag_value))
+                row.append((ymag_value))
+                row.append((zmag_value))
             
             writer.writerow(row)
 

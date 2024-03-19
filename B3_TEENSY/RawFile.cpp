@@ -5,7 +5,7 @@
 
 #define FILE_BASE_NAME "ALL_DATA"
 
-#define SIZE_BUFFER SIZE_BUFFER_AUDIO + 24     // depend on the csvdata size (actually 24)
+#define SIZE_BUFFER SIZE_BUFFER_AUDIO + 35     // depend on the csvdata size (actually 24) 13 capteurs qui necessite 2 byte = 34 bytes + 1 byte pour le temps = 35
 
 const int chipSelect = BUILTIN_SDCARD;
 const uint8_t BASE_NAME_SIZE = sizeof(FILE_BASE_NAME) - 1;
@@ -95,7 +95,7 @@ void RawFile::Recording(int currentTime) {
 
   if (RawFile::acquire(currentTime)) {
     if (record_flag) {
-      byte buffer[SIZE_BUFFER];
+      byte buffer[sizeof(AudioMic.audio_buffer) + sizeof(csvData)];
       byte* ptr = buffer;
 
       memcpy(ptr, AudioMic.audio_buffer, sizeof(AudioMic.audio_buffer));
