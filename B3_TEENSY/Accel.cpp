@@ -62,8 +62,11 @@ Accel::Accel(){
   yvar = 0;
   zvar = 0;*/
   Serial.println("Adafruit ICM20948 test!");
+  //Wire1.setSDA(17);
+  //Wire1.setSCL(16);
 
-  if (!icm.begin_I2C()) {
+  //if (!icm.begin_I2C(ICM20948_I2CADDR_DEFAULT,&Wire1,0)) {
+     if (!icm.begin_I2C()) {
      //if (!icm.begin_SPI(ICM_CS)) {
   //if (!icm.begin_SPI(ICM_CS, ICM_SCK, ICM_MISO, ICM_MOSI)) {
     Serial.println("Failed to find ICM20948 chip");
@@ -129,12 +132,13 @@ void Accel::acquire(){
   sensors_event_t gyro;
   sensors_event_t temp;
   sensors_event_t mag;
-  icm_temp->getEvent(&temp);
-  icm_accel->getEvent(&accel);
-  icm_gyro->getEvent(&gyro);
-  icm_mag->getEvent(&mag);
+  //icm_temp->getEvent(&temp);
+  //icm_accel->getEvent(&accel);
+  //icm_gyro->getEvent(&gyro);
+  //icm_mag->getEvent(&mag);
+  icm.getEvent(&accel, &gyro, &temp, &mag);
 
-  temperature=temp.temperature;
+  //temperature=temp.temperature;
 
   acceleration_x = accel.acceleration.x;
   acceleration_y = accel.acceleration.y;

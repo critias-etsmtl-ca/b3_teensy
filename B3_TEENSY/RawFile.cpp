@@ -58,10 +58,10 @@ bool RawFile::acquire(int currentTime) {
   if (AudioMic.acquire()) {
 
     csvData.currentTime = currentTime;
-    csvData.earHB = _SignalPPG.acquire();
-    csvData.heartHB = _SignalECG.acquire();
-    csvData.breath = _Breathing.acquire();
-    csvData.therm = (int16_t)(analogRead(A3) * 2 - 200);
+    //csvData.earHB = _SignalPPG.acquire();
+    //csvData.heartHB = _SignalECG.acquire();
+    //csvData.breath = _Breathing.acquire();
+    //csvData.therm = (int16_t)(analogRead(A3) * 2 - 200);
     _Accel.acquire();
     csvData.acceleration_x = _Accel.acceleration_x;
     csvData.acceleration_y = _Accel.acceleration_y;
@@ -101,6 +101,7 @@ void RawFile::Recording(int currentTime) {
       memcpy(ptr, AudioMic.audio_buffer, sizeof(AudioMic.audio_buffer));
       ptr += sizeof(AudioMic.audio_buffer);
       memcpy(ptr, &csvData, sizeof(csvData));
+      //Serial.println(sizeof(AudioMic.audio_buffer));
 
       frec.write(buffer, sizeof(buffer));
     }

@@ -6,7 +6,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog
 import pandas as pd
 
-SIZE_BUFFER_AUDIO = 192
+SIZE_BUFFER_AUDIO = 48 * 2 * 2 * 2  # size of buffer, number of time buffered, sizeof int16
 SIZE_BUFFER_TIME = 4
 SIZE_BUFFER_SENSOR = 44
 
@@ -24,6 +24,8 @@ def extract_data_from_raw_file(file_path):
     sensor_data = []
     audio_data = []
     
+    # Add an integrity check to see if the data is not corrupted or has done weird things (verify divisibility by Suize buffer)
+
     # Parcours le fichier brut en chunks de taille appropriée pour extraire les données
     for i in range(0, len(raw_data), SIZE_BUFFER_ALL):
         audio_chunk = raw_data[i:i+SIZE_BUFFER_AUDIO]

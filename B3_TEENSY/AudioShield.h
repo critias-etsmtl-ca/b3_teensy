@@ -4,7 +4,7 @@
 #include <Audio.h>
 #include "Arduino.h"
 
-#define SIZE_BUFFER_AUDIO 192
+#define SIZE_BUFFER_AUDIO 384
 #define SIZE_HALF_BUFFER_AUDIO SIZE_BUFFER_AUDIO / 2
 
 
