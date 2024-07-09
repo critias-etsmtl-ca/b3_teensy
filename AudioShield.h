@@ -1,4 +1,3 @@
-git #ifndef AudioShield_h
 #define AudioShield_h
 
 
@@ -19,4 +18,4 @@ class AudioShield{
     byte audio_buffer[SIZE_BUFFER_AUDIO];  
 };
 
-#endif
+
