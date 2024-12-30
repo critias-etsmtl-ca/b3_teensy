@@ -11,6 +11,7 @@
 #include "Gauge.h"
 #include "RawFile.h"
 
+
 //Boutons physiques :
 int stopPin = 3;
 int recPin = 2;
