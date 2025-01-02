@@ -30,6 +30,57 @@ line 58 ->  #define AUDIO_SAMPLE_RATE_EXACT 48000.0f
 **LIS3DH Library**: After installing the Arduino IDE, you need to install LIS3DH Library, simply use the Arduino Library Manager and search for "Adafruit LIS3DH" and install the library.
 
 
+#### Configure PPG Sensor Settings**
+Depending on whether you use the **PulseSensor PPG (analog output)** or **MAX30102**, ensure the corresponding settings are adjusted in your code:
+
+##### **If using PulseSensor PPG (Analog Output):**
+1. **Comment the initialization for MAX30102 in `main.c`**:
+   ```cpp
+   // while (!particleSensor.begin()) {
+   //   Serial.println("MAX30102 was not found");
+   //   delay(1000);
+   // }
+   // particleSensor.sensorConfiguration(//Arguments);
+   ```
+   
+2. **Modify `PPG.cpp` for sensor configuration:**  
+   - Comment this line:
+     ```cpp
+     int16_t Signal = particleSensor.readLatestSample();
+     ```  
+   - Uncomment this line:
+     ```cpp
+     int16_t Signal = analogRead(_PPGpin);
+     ```
+
+##### **If using MAX30102:**
+1. **Uncomment the initialization for MAX30102 in `main.c`**:
+   ```cpp
+   while (!particleSensor.begin()) {
+     Serial.println("MAX30102 was not found");
+     delay(1000);
+   }
+   particleSensor.sensorConfiguration(//Arguments);
+   ```
+
+2. **Modify `PPG.cpp`:**  
+   - Uncomment this line:
+     ```cpp
+     int16_t Signal = particleSensor.readLatestSample();
+     ```  
+   - Comment this line:
+     ```cpp
+     int16_t Signal = analogRead(_PPGpin);
+     ```
+
+---
+
+These changes ensure compatibility and proper operation of your platform based on the sensor type and sampling frequency requirements.
+
+---
+
+
+
 Accessing B3_Teensy code
 ------------
 
